@@ -4,7 +4,7 @@ Ein kleines 3D-Open-World-Spiel, das komplett in einer einzigen HTML-Datei steck
 Zu Fuß oder mit dem Auto durch eine Küstenstadt mit Park, Strand, Dorf, Bergen und
 Militärbasis — mit Minikarte, Läden, Fahndungsstufen, Polizei und Cheatcodes.
 
-**▶ Spielen: https://nikesieg4.github.io/grand-dead-aua/**
+**▶ Spielen: https://nikesieg4.github.io/Grand-Dead-Aua/**
 
 Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
 
