@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Grand Dead Aua</title>
+<link rel="icon" href="data:,">
 <meta name="claude:search" content="Grand Dead Aua ist ein kleines 3D-Open-World-Spiel im Browser. Man läuft und fährt mit verschiedenen Autos durch eine Küstenstadt mit Park und Strand, nutzt eine Minikarte und gibt Cheatcodes in ein Handy ein.">
 <style>
 *{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -27,6 +28,8 @@ button{touch-action:manipulation;-webkit-appearance:none;appearance:none;font-fa
 #hp.low #hpf{animation:puls .7s steps(1,end) infinite}
 @keyframes puls{50%{opacity:.35}}
 #hpt{position:fixed;right:10px;top:calc(190px + env(safe-area-inset-top,0px));width:146px;height:14px;text-align:center;font:bold 10px/14px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+#ammoHud{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));min-width:146px;box-sizing:border-box;padding:9px 12px;border:2px solid #fff;border-radius:10px;background:#10131bcc;text-align:center;font-weight:800;font-size:16px;text-shadow:0 1px 2px #000;pointer-events:none;touch-action:none}
+#ammoHud.empty{color:#ff4f4f;border-color:#ff4f4f;animation:puls .45s steps(1,end) infinite}
 @media (max-width:760px){#stars{font-size:16px}}
 #hb{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:28px;padding:8px 12px;border-radius:12px;border:0;background:#ff4f7b;color:#fff}
 #phone{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:220px;max-height:65%;overflow:auto;background:#10131b;border:6px solid #333a4a;border-radius:24px;padding:12px;display:none}
@@ -52,6 +55,7 @@ canvas.grau{filter:grayscale(.9) contrast(1.15) brightness(.75);transition:filte
 <div id="stars">☆☆☆☆☆</div>
 <canvas id="map" width="140" height="140"></canvas>
 <div id="hp"><div id="hpf"></div></div><div id="hpt">100</div>
+<div id="ammoHud" style="display:none" aria-live="polite"></div>
 <div id="msg"></div>
 <div id="wasted"><span>WASTED</span></div>
 <div id="menu" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;max-height:70%;overflow:auto;background:#10131bee;border:2px solid #ffcf3f;border-radius:14px;padding:12px;z-index:2"></div>
@@ -61,6 +65,9 @@ canvas.grau{filter:grayscale(.9) contrast(1.15) brightness(.75);transition:filte
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id),R=Math.random,pick=a=>a[R()*a.length|0];
+const ammo={Pistole:0,Blitzer:0,'Brezel-Bazooka':0},mag={Faust:0,Pistole:12,Blitzer:30,'Brezel-Bazooka':1},inMag={Pistole:0,Blitzer:0,'Brezel-Bazooka':0};
+const reloadSecs={Pistole:1.2,Blitzer:1.8,'Brezel-Bazooka':2.2};
+let reloadWeapon=null,reloadLeft=0;
 // --- Kollisions-Raster: ersetzt die lineare Suche ueber alle Hindernisse -----
 let SG=null;const SC=24,STEP=.5,skey=(i,j)=>(i+512)*1024+(j+512);
 function buildSolidGrid(){SG=new Map();for(const s of solids){if(s.h===undefined)s.h=1e4;
@@ -263,6 +270,15 @@ const me=human(0xff4f7b,0xe8b48c,0x2b3350,0x3a2412);
 let arrest=0,yaw=0,pitch=.3,dragT=-9999,ph=0,amp=0;me.position.set(2,0,0);
 let drive=null,ha=0,hvy=0,aua=0,hit=0,onGround=true,dead=0,deadAt=null;const on={},keys={};
 function say(s){$('msg').textContent=s;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',1800)}
+function setWeapon(w){if(!guns[w]||!owned.includes(w))return false;
+if(w!=weapon){reloadWeapon=null;reloadLeft=0;weapon=w}
+if(typeof syncWeaponModels=='function')syncWeaponModels();
+if(w!='Faust'&&!inMag[w]&&ammo[w]>0)startReload(w);return true}
+function startReload(w=weapon){if(w=='Faust'||!guns[w]||w!=weapon||reloadWeapon)return false;
+const need=mag[w]-inMag[w];if(need<=0||ammo[w]<=0)return false;
+reloadWeapon=w;reloadLeft=reloadSecs[w];say('Lade '+w+' …');return true}
+function finishReload(){if(!reloadWeapon)return;const w=reloadWeapon,n=Math.min(mag[w]-inMag[w],ammo[w]);
+inMag[w]+=n;ammo[w]-=n;reloadWeapon=null;reloadLeft=0}
 function blocked(x,z,r,y){if(x<-750||x>298||Math.abs(z)>750)return true;return solidHit(x,z,r,y)}
 function enter(){if(drive){if(drive.g.position.y>2)return say('Erst landen!');const p=drive.g.position;let s=4;if(blocked(p.x+Math.cos(drive.a)*s,p.z-Math.sin(drive.a)*s,.6,p.y))s=-4;
 me.position.set(p.x+Math.cos(drive.a)*s,p.y,p.z-Math.sin(drive.a)*s);ha=drive.a;drive.v=0;drive=null;me.visible=true;return}
@@ -338,6 +354,7 @@ return false}
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;requestAnimationFrame(loop);
 const up=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),grav=on.moon?7:28;
 hit-=dt;
+if(reloadWeapon){reloadLeft-=dt;if(reloadLeft<=0)finishReload()}
 update(dt);
 for(const c of cars){const p=c.g.position,mine=c==drive;
 if(mine){const top=c.t.top*(on.turbo?2:1);c.v+=(c.fuel>0?up:0)*top*(up*c.v<0?1.6:.7*(1-Math.abs(c.v)/(top*1.3)))*dt;c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt*.05);const hb=keys.Space&&!on.hop&&!c.t.fly;c.v*=1-(hb?.8:c.t.fly&&p.y>1?.02:up?.15:.7)*dt;c.v=Math.max(-12,Math.min(top,c.v));
@@ -352,6 +369,7 @@ if(on.disco)c.paint.color.setHSL((now/2000+c.t.l/7)%1,.8,.5);else c.paint.color.
 if(!drive){let mx=Math.sin(yaw)*up+Math.cos(yaw)*turn,mz=Math.cos(yaw)*up-Math.sin(yaw)*turn;if(arrest||dead){mx=mz=0}const len=Math.hypot(mx,mz),fast=on.turbo||keys.ShiftLeft||keys.ShiftRight;
 if(len){const s=(on.turbo?24:fast?11*fit:4.5*fit)*dt,q=me.position;mx*=s/len;mz*=s/len;const free=(x,z)=>!blocked(x,z,.6,q.y)&&(!inCar(x,z)||inCar(q.x,q.z));if(free(q.x+mx,q.z))q.x+=mx;if(free(q.x,q.z+mz))q.z+=mz;ha=Math.atan2(mx,mz);ph+=s/(fast?3.4:1.5)}
 amp+=((len?1:0)-amp)*Math.min(1,dt*10);walk(me,ph,amp,fast);if(punch>0){punch-=dt;const k=Math.sin(Math.PI*Math.max(0,punch)/.35);me.arms[0][0].rotation.x=-1.6*k;me.arms[0][1].rotation.x=-1.6*(1-k)}
+if(reloadWeapon)arms(me,-1.1,-.65);
 const fy=groundAt(me.position.x,me.position.z,.6,me.position.y);
 hvy-=grav*dt;let ny=me.position.y+hvy*dt;
 if(ny<=fy){ny=fy;hvy=0;onGround=true}else onGround=false;
@@ -369,7 +387,9 @@ look.set(p.x+ex*camD,p.y+2.5+sy*camD,p.z+ez*camD);
 cam.position.lerp(look,1-Math.exp(-12*dt));cam.lookAt(p.x,p.y+2.3,p.z);
 sun.position.set(p.x-60,90,p.z+40);sun.target.position.copy(p);
 sea.position.y=-.6+Math.sin(now/900)*.08;
-if((hudT-=dt)<0){hudT=.1;$('info').textContent='★'.repeat(stars)+'☆'.repeat(5-stars)+' · '+money+' € · Leben '+Math.max(0,hp|0)+' · '+(drive?drive.t.n+' '+Math.abs(drive.v*3.6|0)+' km/h, Tank '+(drive.fuel|0)+'%':weapon+(weapon=='Faust'?'':' ('+ammo+')'))+(job?' · Pizza: '+Math.ceil(job.t)+' s':'')+' · Aua: '+aua;
+if((hudT-=dt)<0){hudT=.1;$('info').textContent='★'.repeat(stars)+'☆'.repeat(5-stars)+' · '+money+' € · Leben '+Math.max(0,hp|0)+' · '+(drive?drive.t.n+' '+Math.abs(drive.v*3.6|0)+' km/h, Tank '+(drive.fuel|0)+'%':weapon)+(job?' · Pizza: '+Math.ceil(job.t)+' s':'')+' · Aua: '+aua;
+ const ah=$('ammoHud');ah.style.display=weapon=='Faust'?'none':'block';ah.classList.toggle('empty',weapon!='Faust'&&!inMag[weapon]&&!reloadWeapon);
+ ah.textContent=weapon=='Faust'?'':weapon+' · '+(reloadWeapon?'lädt …':inMag[weapon]+' / '+ammo[weapon]);
  const st='★'.repeat(stars)+(stars<5?'<i>'+'☆'.repeat(5-stars)+'</i>':'');
  if(st!=lastSt){lastSt=st;$('stars').innerHTML=st}
  const h=Math.max(0,Math.min(100,Math.round(hp)));
@@ -381,7 +401,7 @@ qN++;if((qT+=dt)>1.5){const fps=qN/qT;qT=0;qN=0;
 if(fps<34&&PR>.85){PR=Math.max(.75,PR-.25);ren.setPixelRatio(PR);size()}
 else if(fps>56&&PR<Math.min(devicePixelRatio,LOW?1.25:1.5)){PR=Math.min(devicePixelRatio,LOW?1.25:1.5,PR+.25);ren.setPixelRatio(PR);size()}}
 post(dt);drawMap(p,a);ren.render(scene,cam)}
-let hp=100,money=300,stars=0,calm=0,bust=0,ammo=0,weapon='Faust',job=null,cool=0;
+let hp=100,money=300,stars=0,calm=0,bust=0,weapon='Faust',job=null,cool=0;
 const bag={Döner:1,Kanister:0},owned=['Faust'],guns={Faust:[4,.4],Pistole:[40,.35],Blitzer:[35,.1],'Brezel-Bazooka':[60,1.2]};
 const peds=[],cops=[],officers=[];
 const POLICE={n:'DAPD Streife',c:0x0d0f13,w:2.5,l:5.8,h:.95,top:42,cl:2.7,stripe:0xf4f4f4,uni:0x16213f,hat:0x0f1730,life:3,dmg:1,crew:2},
@@ -401,18 +421,19 @@ function crime(n){stars=Math.min(5,stars+n);calm=0;known.copy(here())}
 function menu(title,items){const m=$('menu');m.style.display='block';m.textContent=title;for(const[label,fn]of[...items,['Schließen',()=>m.style.display='none']]){const b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;width:100%;margin-top:6px;padding:8px;border:0;border-radius:8px;background:#2b3350;color:#fff';b.onclick=()=>{b.blur();fn()};m.append(b)}}
 function buy(cost,fn){if(money<cost)return say('Zu wenig Geld');money-=cost;fn();say('Gekauft')}
 function shop(){const p=here(),s=SHOPS.find(s=>Math.hypot(p.x-s.x,p.z-s.z+12)<9);if(!s)return say('Stell dich in einen Ring');
-const gun=(n,c,a)=>[n+' + '+a+' Schuss: '+c+' €',()=>buy(c,()=>{if(!owned.includes(n))owned.push(n);ammo+=a;weapon=n})];
-menu(s.n,{clothes:[['Neues Outfit: 60 €',()=>buy(60,()=>{const n=mat(R()*0xffffff|0),old=me.shirt||mat(0xff4f7b);me.traverse(o=>{if(o.material==old)o.material=n});me.shirt=n})]],hospital:[['Behandlung: 40 €',()=>buy(40,()=>hp=100)]],market:[['3 Döner: 20 €',()=>buy(20,()=>bag.Döner+=3)],['Kanister: 20 €',()=>buy(20,()=>bag.Kanister++)],['30 Schuss: 60 €',()=>buy(60,()=>ammo+=30)]],paint:[['Umlackieren, Sterne weg: 200 €',()=>{if(!drive)return say('Fahr mit dem Auto vor');buy(200,()=>{drive.t={...drive.t,c:R()*0xffffff|0};stars=0})}]],casino:[['50 € setzen',()=>{if(money<50)return say('Zu wenig Geld');const w=R()<.47;money+=w?50:-50;say(w?'Gewonnen!':'Verloren!')}]],gym:[['Training, schneller laufen: 100 €',()=>buy(100,()=>fit=Math.min(1.5,fit+.1))]],food:[['Döner einpacken: 8 €',()=>buy(8,()=>bag.Döner++)],['Festmahl, volles Leben: 20 €',()=>buy(20,()=>hp=100)]],gun:[gun('Pistole',150,30),gun('Blitzer',500,120),gun('Brezel-Bazooka',1200,8)],gas:[['Volltanken: 30 €',()=>{if(!drive)return say('Fahr mit dem Auto vor');buy(30,()=>drive.fuel=100)}],['Kanister: 25 €',()=>buy(25,()=>bag.Kanister++)]],cop:[['Bußgeld, Sterne weg: '+stars*200+' €',()=>buy(stars*200,()=>stars=0)]],job:[['Pizza ausliefern (60 s)',()=>{let t;do t={x:(R()*8|0)*60-210,z:(R()*8|0)*60-233.5,t:60};while(Math.hypot(t.x-p.x,t.z-p.z)<120);job=t;beam.position.set(t.x,20,t.z);say('Zum grünen Punkt!');$('menu').style.display='none'}]],car:[6,9,10].map(i=>[types[i].n+': '+(i==6?900:600)+' €',()=>buy(i==6?900:600,()=>spawn(types[i]))])}[s.k])}
-function inventory(){menu('Inventar · '+money+' €',[...owned.map(w=>[(w==weapon?'✔ ':'')+w,()=>{weapon=w;inventory()}]),['Döner essen ('+bag.Döner+')',()=>{if(bag.Döner){bag.Döner--;hp=Math.min(100,hp+35)}inventory()}],['Kanister nutzen ('+bag.Kanister+')',()=>{if(bag.Kanister&&drive){bag.Kanister--;drive.fuel=Math.min(100,drive.fuel+50)}inventory()}]])}
-function attack(){if(cool>0)return;if(drive&&(drive.t.tank||drive.t.fly))return fire();const[range,cd]=guns[weapon];if(weapon=='Faust')punch=.35;if(weapon!='Faust'){if(!ammo)return say('Keine Munition');ammo--}cool=cd;
+const gun=(n,c,a)=>[n+' + '+a+' Schuss: '+c+' €',()=>buy(c,()=>{if(!owned.includes(n))owned.push(n);ammo[n]+=a;setWeapon(n);startReload(n)})];
+menu(s.n,{clothes:[['Neues Outfit: 60 €',()=>buy(60,()=>{const n=mat(R()*0xffffff|0),old=me.shirt||mat(0xff4f7b);me.traverse(o=>{if(o.material==old)o.material=n});me.shirt=n})]],hospital:[['Behandlung: 40 €',()=>buy(40,()=>hp=100)]],market:[['3 Döner: 20 €',()=>buy(20,()=>bag.Döner+=3)],['Kanister: 20 €',()=>buy(20,()=>bag.Kanister++)],['30 Schuss: 60 €',()=>{if(weapon=='Faust')return say('Erst eine Schusswaffe wählen');buy(60,()=>{ammo[weapon]+=30;startReload(weapon)})}]],paint:[['Umlackieren, Sterne weg: 200 €',()=>{if(!drive)return say('Fahr mit dem Auto vor');buy(200,()=>{drive.t={...drive.t,c:R()*0xffffff|0};stars=0})}]],casino:[['50 € setzen',()=>{if(money<50)return say('Zu wenig Geld');const w=R()<.47;money+=w?50:-50;say(w?'Gewonnen!':'Verloren!')}]],gym:[['Training, schneller laufen: 100 €',()=>buy(100,()=>fit=Math.min(1.5,fit+.1))]],food:[['Döner einpacken: 8 €',()=>buy(8,()=>bag.Döner++)],['Festmahl, volles Leben: 20 €',()=>buy(20,()=>hp=100)]],gun:[gun('Pistole',150,30),gun('Blitzer',500,120),gun('Brezel-Bazooka',1200,8)],gas:[['Volltanken: 30 €',()=>{if(!drive)return say('Fahr mit dem Auto vor');buy(30,()=>drive.fuel=100)}],['Kanister: 25 €',()=>buy(25,()=>bag.Kanister++)]],cop:[['Bußgeld, Sterne weg: '+stars*200+' €',()=>buy(stars*200,()=>stars=0)]],job:[['Pizza ausliefern (60 s)',()=>{let t;do t={x:(R()*8|0)*60-210,z:(R()*8|0)*60-233.5,t:60};while(Math.hypot(t.x-p.x,t.z-p.z)<120);job=t;beam.position.set(t.x,20,t.z);say('Zum grünen Punkt!');$('menu').style.display='none'}]],car:[6,9,10].map(i=>[types[i].n+': '+(i==6?900:600)+' €',()=>buy(i==6?900:600,()=>spawn(types[i]))])}[s.k])}
+function inventory(){menu('Inventar · '+money+' €',[...owned.map(w=>[(w==weapon?'✔ ':'')+w+(w=='Faust'?'':' · '+inMag[w]+' / '+ammo[w]),()=>{setWeapon(w);inventory()}]),['Döner essen ('+bag.Döner+')',()=>{if(bag.Döner){bag.Döner--;hp=Math.min(100,hp+35)}inventory()}],['Kanister nutzen ('+bag.Kanister+')',()=>{if(bag.Kanister&&drive){bag.Kanister--;drive.fuel=Math.min(100,drive.fuel+50)}inventory()}]])}
+function attack(){if(cool>0)return;if(drive&&(drive.t.tank||drive.t.fly))return fire();const[range,cd]=guns[weapon];if(weapon=='Faust')punch=.35;
+if(weapon!='Faust'){if(reloadWeapon)return say('Nachladen …');if(!inMag[weapon]){if(!startReload(weapon))say('Keine Munition');return}inMag[weapon]--;if(!inMag[weapon])startReload(weapon)}cool=cd;
 if(!drive){ha=yaw;me.rotation.y=ha}const p=here(),a=drive?drive.a:ha,dx=Math.sin(a),dz=Math.cos(a);let best,bd=range;
 for(const o of[...peds,...cops,...officers,...soldiers]){const q=o.g.position,ex=q.x-p.x,ez=q.z-p.z,d=Math.hypot(ex,ez);if(!o.down&&d<bd&&(ex*dx+ez*dz)/d>(weapon=='Faust'?.4:.9)){best=o;bd=d}}
 if(weapon!='Faust'){const l=box(.12,.12,bd,new T.MeshBasicMaterial({color:0xffee66}),p.x+dx*bd/2,p.y+1.8,p.z+dz*bd/2);l.rotation.y=a;setTimeout(()=>scene.remove(l),70);crime(stars?0:1)}
 if(!best)return;const boom=weapon=='Brezel-Bazooka';
 if(best.lights){best.life-=boom?3:1;if(best.life<=0){scene.remove(best.g);cars.splice(cars.indexOf(best),1);cops.splice(cops.indexOf(best),1);money+=50}crime(1)}
 else{const q=best.g.position;q.x+=dx*1.5;q.z+=dz*1.5;say('BAM!');for(const o of boom?peds.filter(o=>o.g.position.distanceTo(q)<10):[best])o.down=8;money+=5+(R()*20|0);crime(1)}}
-function extra(k){if(k=='KeyF')attack();if(k=='KeyG')shop();if(k=='KeyI')inventory();const w=owned[+k.slice(-1)-1];if(k.startsWith('Digit')&&w)weapon=w;if((k=='KeyR'||k=='Enter')&&drive){drive.cop=false;const i=cops.indexOf(drive);if(i>=0){cops.splice(i,1);crime(2)}}}
-function die(){dead=.001;deadAt=here().clone();if(drive)drive.v=0;hvy=0;
+function extra(k){if(k=='KeyF')attack();if(k=='KeyG')shop();if(k=='KeyI')inventory();if(k=='KeyH')startReload();const w=owned[+k.slice(-1)-1];if(k.startsWith('Digit')&&w)setWeapon(w);if((k=='KeyR'||k=='Enter')&&drive){drive.cop=false;const i=cops.indexOf(drive);if(i>=0){cops.splice(i,1);crime(2)}}}
+function die(){dead=.001;deadAt=here().clone();if(drive)drive.v=0;hvy=0;reloadWeapon=null;reloadLeft=0;
 $('wasted').style.display='block';$('msg').textContent='';
 requestAnimationFrame(()=>{$('wasted').classList.add('on');ren.domElement.classList.add('grau')})}
 function reborn(){const p=deadAt;let x=2,z=0;
