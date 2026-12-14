@@ -1,0 +1,47 @@
+# Grand Dead Aua
+
+Ein kleines 3D-Open-World-Spiel, das komplett in einer einzigen HTML-Datei steckt.
+Zu Fuß oder mit dem Auto durch eine Küstenstadt mit Park, Strand, Dorf, Bergen und
+Militärbasis — mit Minikarte, Läden, Fahndungsstufen, Polizei und Cheatcodes.
+
+**▶ Spielen: https://nikesieg4.github.io/grand-dead-aua/**
+
+Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
+
+## Steuerung
+
+| Taste | Wirkung |
+|---|---|
+| Maus ziehen | umsehen |
+| WASD / Pfeile | bewegen |
+| Shift | rennen (im Jet: sinken) |
+| Leertaste | springen · bremsen · driften · im Jet steigen |
+| E | ein- / aussteigen |
+| F / Klick | angreifen, schießen |
+| Q | Laden betreten (in den farbigen Ringen) |
+| I | Inventar |
+| 1–4 | Waffe wählen |
+| T | Handy mit den Cheatcodes |
+
+Auf Mobilgeräten erscheint unten links ein Tastenfeld; ziehen auf dem Bild dreht die Kamera.
+
+## Inhalt
+
+- **36 Läden** in 12 Sorten: Waffen, Tanke, Klamotten, Lackiererei, Casino,
+  Muckibude, Krankenhaus, Autohaus, Supermarkt, Imbiss, Polizeiwache, Pizza-Jobs
+- **11 Fahrzeugtypen** plus Panzer, Düsenjet, Geländewagen und Armeelaster
+- **5 Fahndungsstufen**: Streife → Einsatz-SUV → Sheriff → SWAT-Trupp,
+  mit PIT-Manövern, Sichtlinien und Verhaftung
+- **12 Goldbrezeln** als Sammelobjekte
+- **13 Cheatcodes** — im Handy (T) eintippen oder antippen
+
+## Technik
+
+Eine Datei, ~52 KB, einzige Abhängigkeit ist three.js r128 vom CDN.
+Die gesamte Welt wird beim Start prozedural erzeugt: Gebäudefassaden sind
+Canvas-Texturen, Figuren laufen über inverse Kinematik.
+
+Optimiert auf ~370 Draw-Calls: statische Welt wird nach Material und Region
+verschmolzen, Karosserien einmal pro Fahrzeugtyp gebacken, Hindernisse liegen in
+einem Raster-Index, die Minikarte wird vorgerendert, und die Renderauflösung
+passt sich der Bildrate an.
