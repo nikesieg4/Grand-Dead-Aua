@@ -12,18 +12,30 @@ Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
 
 | Taste | Wirkung |
 |---|---|
-| Maus ziehen | umsehen |
+| Maus ziehen **oder Q / E** | umdrehen |
 | WASD / Pfeile | bewegen |
 | Shift | rennen (im Jet: sinken) |
 | Leertaste | springen · bremsen · driften · im Jet steigen |
-| E | ein- / aussteigen |
+| **R** oder Enter | ein- / aussteigen |
 | F / Klick | angreifen, schießen |
-| Q | Laden betreten (in den farbigen Ringen) |
+| **G** | Laden betreten (in den farbigen Ringen) |
 | I | Inventar |
 | 1–4 | Waffe wählen |
 | T | Handy mit den Cheatcodes |
 
-Auf Mobilgeräten erscheint unten links ein Tastenfeld; ziehen auf dem Bild dreht die Kamera.
+Auf Mobilgeräten erscheint unten links ein Tastenfeld mit Drehtasten (↺ ↻) und
+Renntaste (⇧); ziehen auf dem Bild dreht die Kamera ebenfalls.
+
+## Dächer
+
+Häuser, Hochhäuser, Zäune und Hallen haben Kollisionskörper mit Höhe: Man landet
+oben drauf, läuft dort herum und springt wieder runter. Mit dem Cheat `MOND`
+reicht ein Sprung bis auf ein Dorfhaus (7 m) oder ein Ladendach (9 m); mit
+`FLUMMI` plus `MOND` hüpft auch das Auto hinauf, und der Düsenjet lässt sich auf
+jedem Hochhaus abstellen. Berge bleiben massiv.
+
+Wer stirbt, sieht kurz einen **WASTED**-Bildschirm und startet wenige Sekunden
+später in der Nähe des Todesorts neu — für 100 € Behandlungskosten.
 
 ## Inhalt
 
