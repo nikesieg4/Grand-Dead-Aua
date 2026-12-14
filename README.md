@@ -57,3 +57,10 @@ Optimiert auf ~370 Draw-Calls: statische Welt wird nach Material und Region
 verschmolzen, Karosserien einmal pro Fahrzeugtyp gebacken, Hindernisse liegen in
 einem Raster-Index, die Minikarte wird vorgerendert, und die Renderauflösung
 passt sich der Bildrate an.
+
+## Ausbauplan
+
+[PROMPT.md](PROMPT.md) ist ein ausführlicher Arbeitsauftrag für ein weiteres
+Coding-Modell: riesige Karte, Waffenmodelle mit Zielen und Munitionszähler,
+Waffenrad, begehbare Läden, Wetter mit rutschigen Straßen, Shader und ein
+Realismus-Durchgang.
