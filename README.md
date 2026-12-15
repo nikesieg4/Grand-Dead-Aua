@@ -53,6 +53,11 @@ später in der Nähe des Todesorts neu — für 100 € Behandlungskosten.
 
 ## Technik
 
+Beim direkten Öffnen läuft einmal pro Tab das Maiskolbisoft-Intro
+(`intro.js` vom Maiskolbisoft-Worker, erstes Skript im `<head>`). Es entfällt
+bei „Bewegung reduzieren", wenn der Browser Autoplay blockiert oder wenn das
+Spiel auf der Maiskolbisoft-Seite eingebettet läuft.
+
 Eine Datei, ~52 KB, einzige Abhängigkeit ist three.js r128 vom CDN.
 Die gesamte Welt wird beim Start prozedural erzeugt: Gebäudefassaden sind
 Canvas-Texturen, Figuren laufen über inverse Kinematik.
@@ -78,6 +83,30 @@ Auswahl folgt der Mausrichtung, dem Mausrad oder den Zifferntasten; Loslassen
 sieht, was es im Waffenladen noch gibt.
 
 Am Handy übernehmen das die Knöpfe `◎` und `☰` in der untersten Reihe.
+
+## Wetter
+
+Sechs Lagen — klar, bewölkt, Regen, Gewitter, Nebel, Schnee — wechseln von
+selbst und gehen über etwa 30 Sekunden ineinander über. Ein Symbol neben der
+Minikarte zeigt die aktuelle Lage. Mit den Codes `REGEN`, `SCHNEE`, `STURM`
+und `SONNE` im Handy lässt sich nachhelfen.
+
+Das Wetter ist nicht nur Kulisse:
+
+- **Nasse Straßen** spiegeln und machen rutschig. Der Bremsweg wächst gemessen
+  von 28 auf 55 Meter, also um 97 %; das Heck bricht früher aus und die
+  Bremsspuren setzen eher ein. Die Nässe trocknet über Minuten ab, nicht über
+  Sekunden.
+- **Der Jet fliegt schlechter.** Bei Sturm braucht er 56 statt 30 km/h Fahrt
+  für Auftrieb, Böen werfen ihn um bis zu 43° auf die Seite und bis zu 36 m/s
+  nach oben, dazu Abdrift quer zum Kurs. Wer zu hart aufsetzt, verliert Leben.
+- **Die Polizei sieht schlechter**: im Nebel noch 18 statt 40 Meter weit.
+- **Passanten** laufen im Regen schneller.
+- **Gewitter** blitzt, der Donner folgt versetzt und lässt das Bild zittern.
+- **Schnee** legt sich hell über Wiesen und Fahrbahn.
+
+Regen sind kurze Striche in Fallrichtung, Schnee taumelnde Flocken; beide
+wandern mit der Kamera mit und kosten gemessen rund 5 % Bildrate.
 
 ## Ausbauplan
 
