@@ -108,6 +108,45 @@ Das Wetter ist nicht nur Kulisse:
 Regen sind kurze Striche in Fallrichtung, Schnee taumelnde Flocken; beide
 wandern mit der Kamera mit und kosten gemessen rund 5 % Bildrate.
 
+## Polizei
+
+Die Fahndung läuft in **sechs Stufen**, von der einzelnen Streife bis zur
+großangelegten Fahndung. Rechts unter der Lebensleiste läuft der **Polizeifunk**
+mit; `I` öffnet das **Einsatzprotokoll** mit Lage, Zahl der Einsatzkräfte und den
+letzten acht Meldungen. Der Code `FAHNDUNG` setzt die Fahndung sofort auf Stufe 6.
+
+**Einheiten** (die Zentrale wählt sie je nach Stufe aus):
+
+| Einheit | Verhalten |
+| --- | --- |
+| Streife (DAPD, SUV, Geländewagen, Sheriff) | fährt heran, Besatzung steigt aus, PIT-Manöver |
+| Krad | schnell und schmal, schießt aus der Fahrt |
+| Autobahnstreife | sehr schnell, setzt sich vor das Fluchtfahrzeug und bremst es aus |
+| Zivilfahnder | ziviler Wagen, hält 26 Meter Abstand und beschattet; gibt sich bei Stufe 5, bei 13 Metern oder im Suchraster zu erkennen |
+| SWAT Rammbock | fünf Mann, fächern aus, Schild vorneweg |
+| Hundestaffel | Streifenwagen mit Diensthund, der die letzte bekannte Position absucht und zubeißt |
+| Luftaufklärung | Hubschrauber, kreist in 30 Metern Höhe, Suchscheinwerfer bei Nacht und im Suchraster, ab Stufe 5 Schütze an Bord |
+
+**Ablauf einer Jagd** — nicht einfach „mehr Autos“, sondern vier Phasen:
+
+1. **Entdeckung.** Eine Straftat wird gemeldet; sieht sie niemand von der
+   Polizei, melden **Zeugen** sie nach ein paar Sekunden trotzdem.
+2. **Verfolgung.** Die Zentrale schickt gestaffelt Verstärkung, ab Stufe 3
+   stehen **Straßensperren** quer auf der Strecke, ab Stufe 4 kommt der
+   Hubschrauber.
+3. **Suchraster.** Vier Sekunden ohne Sichtkontakt, und die Polizei sucht um
+   die letzte bekannte Position herum; der Kreis wächst auf der Karte sichtbar
+   mit. Nur in dieser Phase sinkt die Fahndung — je Stufe 14 bis 42 Sekunden.
+4. **Ende.** Bei null Sternen meldet die Zentrale Einsatzende, die Einheiten
+   schalten das Blaulicht aus und fahren zurück auf Streife.
+
+Dazu Kleinigkeiten, die die Fahndung lebendig machen: **Kameras** an acht
+Kreuzungen melden den Verdächtigen, die Polizei kennt das **Fluchtfahrzeug**
+und sieht es weiter (Umlackieren löscht die Beschreibung), **nachts** reicht
+der Blick nur noch 62 % so weit, zu Fuß im Suchraster wird man schlechter
+gesehen als im gesuchten Auto, und jede Einheit hat eigene Reaktionszeit und
+Schussfrequenz.
+
 ## Ausbauplan
 
 [PROMPT.md](PROMPT.md) ist ein ausführlicher Arbeitsauftrag für ein weiteres

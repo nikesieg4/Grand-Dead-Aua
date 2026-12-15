@@ -607,3 +607,22 @@ Abschnitten 4–12.
 
 Wenn etwas in diesem Auftrag widersprüchlich oder technisch unsinnig ist, sag es,
 statt es stillschweigend zu umgehen.
+
+---
+
+## 13. Polizei- und Verfolgungssystem · ERLEDIGT
+
+Umgesetzt am 15.12.2026 nach dem Game-Design-Dokument des Nutzers:
+
+- Sechs Fahndungsstufen mit eigener Einsatztabelle (`STUFE`), Dispatch mit
+  Vorlaufzeit statt „ein Wagen je Stern“.
+- Einheiten: Streife, Sheriff, Krad, Autobahnstreife, Zivilfahnder, SWAT,
+  Hundestaffel mit Diensthund, Hubschrauber mit Suchscheinwerfer.
+- Phasen Entdeckung → Verfolgung → Suchraster → Einsatzende, Funkmeldungen mit
+  Codes, Einsatzprotokoll im Inventar, Suchkreis auf der Karte.
+- Zeugen, acht Überwachungskameras, Fahrzeugbeschreibung, Straßensperren,
+  Sicht nach Wetter und Tageszeit, eigene Reaktionszeiten je Einheit.
+
+Offen bleiben aus dem Dokument: Funk mit echten Stimmen (kein Ton im Spiel) und
+Kennzeichen als sichtbares Modell.
+
