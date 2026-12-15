@@ -46,12 +46,15 @@ canvas.grau{filter:grayscale(.9) contrast(1.15) brightness(.75);transition:filte
 @media (max-width:760px){#wasted span{font-size:46px;letter-spacing:7px}}
 #msg{position:fixed;left:0;right:0;top:35%;text-align:center;font:30px Impact,sans-serif;color:#ffcf3f;text-shadow:0 2px 6px #000;pointer-events:none}
 #touch{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:none;grid-template-columns:repeat(4,52px);gap:5px}
+#touch button[data-k="KeyH"]{grid-column:span 4;font-size:15px;font-weight:700}
 #touch button{height:50px;border:0;border-radius:12px;background:#0008;color:#fff;font-size:18px;user-select:none}
 @media (pointer:coarse){#touch{display:grid}}
+@media (pointer:coarse){#ammoHud{width:223px;min-width:0;font-size:14px;padding:7px 8px}}
+@media (pointer:coarse) and (max-width:520px){#ammoHud{left:10px;right:auto;bottom:calc(233px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
-<div id="hud"><b id="title" title="Steuerung ein-/ausblenden">Grand Dead Aua</b><span id="info"></span><div id="help">Erst ins Spiel klicken · Maus ziehen oder Q/E: umdrehen<br>WASD/Pfeile: bewegen · Shift: rennen · Klick: schlagen<br>Im Auto Leertaste + lenken: driften · Jet: Leertaste steigen, Shift sinken<br>Panzer/Jet: F schießt · R: ein-/aussteigen<br>Leertaste: bremsen/springen · T: Handy<br>F: angreifen · G: Laden · I: Inventar · 1–6: Waffe</div></div>
+<div id="hud"><b id="title" title="Steuerung ein-/ausblenden">Grand Dead Aua</b><span id="info"></span><div id="help">Erst ins Spiel klicken · Maus ziehen oder Q/E: umdrehen<br>WASD/Pfeile: bewegen · Shift: rennen · Klick: schlagen<br>Im Auto Leertaste + lenken: driften · Jet: Leertaste steigen, Shift sinken<br>Panzer/Jet: F schießt · R: ein-/aussteigen<br>Leertaste: bremsen/springen · T: Handy<br>F: angreifen · H: nachladen · G: Laden · I: Inventar · 1–6: Waffe</div></div>
 <div id="stars">☆☆☆☆☆</div>
 <canvas id="map" width="140" height="140"></canvas>
 <div id="hp"><div id="hpf"></div></div><div id="hpt">100</div>
@@ -61,7 +64,7 @@ canvas.grau{filter:grayscale(.9) contrast(1.15) brightness(.75);transition:filte
 <div id="menu" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;max-height:70%;overflow:auto;background:#10131bee;border:2px solid #ffcf3f;border-radius:14px;padding:12px;z-index:2"></div>
 <div id="phone"><input id="code" placeholder="Cheatcode eingeben" aria-label="Cheatcode"><div id="list"></div></div>
 <button id="hb" aria-label="Handy">📱</button>
-<div id="touch"><button data-k="KeyQ" aria-label="nach links drehen">↺</button><button data-k="KeyW" aria-label="vorwärts">▲</button><button data-k="KeyE" aria-label="nach rechts drehen">↻</button><button data-k="KeyR" aria-label="ein- oder aussteigen">R</button><button data-k="KeyA" aria-label="links">◀</button><button data-k="KeyS" aria-label="rückwärts">▼</button><button data-k="KeyD" aria-label="rechts">▶</button><button data-k="KeyG" aria-label="Laden">G</button><button data-k="Space" aria-label="springen oder bremsen">␣</button><button data-k="KeyF" aria-label="angreifen">F</button><button data-k="KeyI" aria-label="Inventar">I</button><button data-k="ShiftLeft" aria-label="rennen">⇧</button></div>
+<div id="touch"><button data-k="KeyQ" aria-label="nach links drehen">↺</button><button data-k="KeyW" aria-label="vorwärts">▲</button><button data-k="KeyE" aria-label="nach rechts drehen">↻</button><button data-k="KeyR" aria-label="ein- oder aussteigen">R</button><button data-k="KeyA" aria-label="links">◀</button><button data-k="KeyS" aria-label="rückwärts">▼</button><button data-k="KeyD" aria-label="rechts">▶</button><button data-k="KeyG" aria-label="Laden">G</button><button data-k="Space" aria-label="springen oder bremsen">␣</button><button data-k="KeyF" aria-label="angreifen">F</button><button data-k="KeyI" aria-label="Inventar">I</button><button data-k="ShiftLeft" aria-label="rennen">⇧</button><button data-k="KeyH" aria-label="nachladen">H · Nachladen</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id),R=Math.random,pick=a=>a[R()*a.length|0];
@@ -392,7 +395,7 @@ if(!drive){let mx=Math.sin(yaw)*up+Math.cos(yaw)*turn,mz=Math.cos(yaw)*up-Math.s
 if(len){const s=(on.turbo?24:fast?11*fit:4.5*fit)*dt,q=me.position;mx*=s/len;mz*=s/len;const free=(x,z)=>!blocked(x,z,.6,q.y)&&(!inCar(x,z)||inCar(q.x,q.z));if(free(q.x+mx,q.z))q.x+=mx;if(free(q.x,q.z+mz))q.z+=mz;ha=Math.atan2(mx,mz);ph+=s/(fast?3.4:1.5)}
 amp+=((len?1:0)-amp)*Math.min(1,dt*10);walk(me,ph,amp,fast);if(punch>0){punch-=dt;const k=Math.sin(Math.PI*Math.max(0,punch)/.35);me.arms[0][0].rotation.x=-1.6*k;me.arms[0][1].rotation.x=-1.6*(1-k)}
 if(reloadWeapon)arms(me,-1.1,-.65);
-if(weapon!='Faust'&&!reloadWeapon)me.arms[1][0].rotation.x=(weapon=='Brezel-Bazooka'?-1.35:-.75)+me.arms[1][0].rotation.x*.2;
+if(weapon!='Faust'&&!reloadWeapon)me.arms[1][0].rotation.x=-1.4+me.arms[1][0].rotation.x*.2;
 const fy=groundAt(me.position.x,me.position.z,.6,me.position.y);
 hvy-=grav*dt;let ny=me.position.y+hvy*dt;
 if(ny<=fy){ny=fy;hvy=0;onGround=true}else onGround=false;
@@ -452,7 +455,7 @@ function attack(){if(cool>0)return;if(drive&&(drive.t.tank||drive.t.fly))return 
 if(weapon!='Faust'){if(reloadWeapon)return say('Nachladen …');if(!inMag[weapon]){if(!startReload(weapon))say('Keine Munition');return}inMag[weapon]--;if(!inMag[weapon])startReload(weapon)}cool=cd;
 if(!drive){ha=yaw;me.rotation.y=ha}const p=here(),a=drive?drive.a:ha,dx=Math.sin(a),dz=Math.cos(a);let best,bd=range;
 for(const o of[...peds,...cops,...officers,...soldiers]){const q=o.g.position,ex=q.x-p.x,ez=q.z-p.z,d=Math.hypot(ex,ez);if(!o.down&&d<bd&&(ex*dx+ez*dz)/d>(weapon=='Faust'?.4:.9)){best=o;bd=d}}
-if(weapon!='Faust'){showMuzzle();const l=box(.12,.12,bd,new T.MeshBasicMaterial({color:0xffee66}),p.x+dx*bd/2,p.y+1.8,p.z+dz*bd/2);l.rotation.y=a;setTimeout(()=>scene.remove(l),70);crime(stars?0:1)}
+if(weapon!='Faust'){showMuzzle();const l=box(.12,.12,bd,new T.MeshBasicMaterial({color:0xffee66}),p.x+dx*bd/2,p.y+(drive?1.5:2.15),p.z+dz*bd/2);l.rotation.y=a;setTimeout(()=>scene.remove(l),70);crime(stars?0:1)}
 if(!best)return;const boom=weapon=='Brezel-Bazooka';
 if(best.lights){best.life-=boom?3:1;if(best.life<=0){scene.remove(best.g);cars.splice(cars.indexOf(best),1);cops.splice(cops.indexOf(best),1);money+=50}crime(1)}
 else{const q=best.g.position;q.x+=dx*1.5;q.z+=dz*1.5;say('BAM!');for(const o of boom?peds.filter(o=>o.g.position.distanceTo(q)<10):[best])o.down=8;money+=5+(R()*20|0);crime(1)}}
