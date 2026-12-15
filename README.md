@@ -18,13 +18,17 @@ Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
 | Leertaste | springen · bremsen · driften · im Jet steigen |
 | **R** oder Enter | ein- / aussteigen |
 | F / Klick | angreifen, schießen |
+| **rechte Maustaste** halten oder **V** | zielen |
+| **Tab** halten | Waffenrad (Zeitlupe) |
+| **H** | nachladen |
 | **G** | Laden betreten (in den farbigen Ringen) |
 | I | Inventar |
-| 1–4 | Waffe wählen |
+| 1–6 | Waffe wählen |
 | T | Handy mit den Cheatcodes |
 
-Auf Mobilgeräten erscheint unten links ein Tastenfeld mit Drehtasten (↺ ↻) und
-Renntaste (⇧); ziehen auf dem Bild dreht die Kamera ebenfalls.
+Auf Mobilgeräten erscheint unten links ein Tastenfeld mit Drehtasten (↺ ↻),
+Renntaste (⇧) und in der untersten Reihe ◎ (zielen), H (nachladen) und ☰
+(Waffenrad); ziehen auf dem Bild dreht die Kamera ebenfalls.
 
 ## Dächer
 
@@ -57,6 +61,23 @@ Optimiert auf ~370 Draw-Calls: statische Welt wird nach Material und Region
 verschmolzen, Karosserien einmal pro Fahrzeugtyp gebacken, Hindernisse liegen in
 einem Raster-Index, die Minikarte wird vorgerendert, und die Renderauflösung
 passt sich der Bildrate an.
+
+## Zielen und Waffenrad
+
+Rechte Maustaste halten oder `V` drücken schaltet den Zielmodus ein: Die Kamera
+geht über die rechte Schulter, das Blickfeld wird enger, und in der Bildmitte
+steht ein Fadenkreuz, das die aktuelle Streuung zeigt — im Stehen eng, beim
+Rennen weit offen. Getroffen wird per Strahl aus der Bildmitte, Wände blocken
+ihn. Wer leicht höher zielt, landet einen Kopftreffer: doppelter Schaden und
+eine rote Marke. Ohne Zielmodus bleibt der Hüftschuss mit deutlich mehr
+Streuung.
+
+`Tab` halten öffnet das Waffenrad. Das Spiel läuft dabei in Zeitlupe, die
+Auswahl folgt der Mausrichtung, dem Mausrad oder den Zifferntasten; Loslassen
+übernimmt die Waffe. Nicht gekaufte Waffen stehen ausgegraut im Rad, damit man
+sieht, was es im Waffenladen noch gibt.
+
+Am Handy übernehmen das die Knöpfe `◎` und `☰` in der untersten Reihe.
 
 ## Ausbauplan
 

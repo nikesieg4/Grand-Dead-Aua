@@ -238,7 +238,9 @@ im Boden, ohne dass Verkehr oder Polizei verschwinden. Draw-Calls im Budget.
 
 ---
 
-## 5. Feature B — Waffenmodelle
+## 5. Feature B — Waffenmodelle  ·  ERLEDIGT
+
+> Umgesetzt in einem früheren Beitrag: fünf gebackene Modelle, Mündungsfeuer.
 
 **Heute:** Waffen sind reine Strings. In der Hand ist nichts zu sehen.
 
@@ -268,7 +270,12 @@ Mündungsfeuer beim Schuss, keine zusätzlichen Draw-Calls im zweistelligen Bere
 
 ---
 
-## 6. Feature C — Zielen
+## 6. Feature C — Zielen  ·  ERLEDIGT
+
+> Umgesetzt: Zielmodus auf rechter Maustaste, `V` und Touch-Knopf `◎`,
+> Schulterkamera, Blickfeld 65°→50°, Fadenkreuz mit Streuungsanzeige,
+> Raycast mit Wandprüfung, 1,5°-Zielhilfe, Kopftreffer mit doppeltem Schaden.
+> Die folgende Beschreibung bleibt als Nachweis stehen.
 
 **Heute:** `attack()` sucht Ziele über einen Kegeltest
 (`(ex*dx+ez*dz)/d > (weapon=='Faust'?.4:.9)`) in Blickrichtung. Es gibt kein Fadenkreuz.
@@ -300,7 +307,11 @@ Fadenkreuz öffnet sich beim Rennen sichtbar.
 
 ---
 
-## 7. Feature D — Waffenrad
+## 7. Feature D — Waffenrad  ·  ERLEDIGT
+
+> Umgesetzt: `Tab` halten bzw. Touch-Knopf `☰`, Zeitlupe 0,2 auf `dt`,
+> Canvas-Overlay mit sechs Segmenten, Munition je Waffe, ausgegraute
+> Waffen, Auswahl per Maus, Mausrad und Ziffern.
 
 **Soll:** Ein radiales Auswahlmenü, wie man es aus GTA kennt.
 
@@ -325,7 +336,9 @@ Bei nur einer besessenen Waffe darf nichts abstürzen.
 
 ---
 
-## 8. Feature E — Munition pro Waffe
+## 8. Feature E — Munition pro Waffe  ·  ERLEDIGT
+
+> Umgesetzt in einem früheren Beitrag: Magazine, Reserve, Nachladen mit `H`.
 
 **Heute:** `ammo` ist **eine einzige globale Zahl für alle Waffen**. Wer eine
 Bazooka kauft, bekommt die Pistolenmunition dazugezählt. Das ist ein Fehler.

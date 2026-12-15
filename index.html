@@ -46,7 +46,14 @@ canvas.grau{filter:grayscale(.9) contrast(1.15) brightness(.75);transition:filte
 @media (max-width:760px){#wasted span{font-size:46px;letter-spacing:7px}}
 #msg{position:fixed;left:0;right:0;top:35%;text-align:center;font:30px Impact,sans-serif;color:#ffcf3f;text-shadow:0 2px 6px #000;pointer-events:none}
 #touch{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:none;grid-template-columns:repeat(4,52px);gap:5px}
-#touch button[data-k="KeyH"]{grid-column:span 4;font-size:15px;font-weight:700}
+#touch button[data-k="KeyH"]{grid-column:span 2;font-size:13px;font-weight:700}
+#cross{position:fixed;left:50%;top:50%;width:0;height:0;display:none;pointer-events:none}
+#cross i{position:absolute;left:0;top:0;background:#fff;border-radius:1px;box-shadow:0 0 3px #000,0 0 1px #000}
+#cross i:nth-child(-n+2){width:2px;height:9px}
+#cross i:nth-child(n+3){width:9px;height:2px}
+#cross b{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000}
+#wheel{position:fixed;inset:0;display:none;z-index:5;touch-action:none;background:#0006}
+#wheelC{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #touch button{height:50px;border:0;border-radius:12px;background:#0008;color:#fff;font-size:18px;user-select:none}
 @media (pointer:coarse){#touch{display:grid}}
 @media (pointer:coarse){#ammoHud{width:223px;min-width:0;font-size:14px;padding:7px 8px}}
@@ -54,17 +61,19 @@ canvas.grau{filter:grayscale(.9) contrast(1.15) brightness(.75);transition:filte
 </style>
 </head>
 <body>
-<div id="hud"><b id="title" title="Steuerung ein-/ausblenden">Grand Dead Aua</b><span id="info"></span><div id="help">Erst ins Spiel klicken · Maus ziehen oder Q/E: umdrehen<br>WASD/Pfeile: bewegen · Shift: rennen · Klick: schlagen<br>Im Auto Leertaste + lenken: driften · Jet: Leertaste steigen, Shift sinken<br>Panzer/Jet: F schießt · R: ein-/aussteigen<br>Leertaste: bremsen/springen · T: Handy<br>F: angreifen · H: nachladen · G: Laden · I: Inventar · 1–6: Waffe</div></div>
+<div id="hud"><b id="title" title="Steuerung ein-/ausblenden">Grand Dead Aua</b><span id="info"></span><div id="help">Erst ins Spiel klicken · Maus ziehen oder Q/E: umdrehen<br>WASD/Pfeile: bewegen · Shift: rennen · Klick: schlagen<br>Im Auto Leertaste + lenken: driften · Jet: Leertaste steigen, Shift sinken<br>Panzer/Jet: F schießt · R: ein-/aussteigen<br>Leertaste: bremsen/springen · T: Handy<br>F: angreifen · H: nachladen · G: Laden · I: Inventar · 1–6: Waffe<br>Rechte Maustaste halten oder V drücken: zielen · Tab halten: Waffenrad</div></div>
 <div id="stars">☆☆☆☆☆</div>
 <canvas id="map" width="140" height="140"></canvas>
 <div id="hp"><div id="hpf"></div></div><div id="hpt">100</div>
 <div id="ammoHud" style="display:none" aria-live="polite"></div>
+<div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
+<div id="wheel"><canvas id="wheelC" width="320" height="320"></canvas></div>
 <div id="msg"></div>
 <div id="wasted"><span>WASTED</span></div>
 <div id="menu" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;max-height:70%;overflow:auto;background:#10131bee;border:2px solid #ffcf3f;border-radius:14px;padding:12px;z-index:2"></div>
 <div id="phone"><input id="code" placeholder="Cheatcode eingeben" aria-label="Cheatcode"><div id="list"></div></div>
 <button id="hb" aria-label="Handy">📱</button>
-<div id="touch"><button data-k="KeyQ" aria-label="nach links drehen">↺</button><button data-k="KeyW" aria-label="vorwärts">▲</button><button data-k="KeyE" aria-label="nach rechts drehen">↻</button><button data-k="KeyR" aria-label="ein- oder aussteigen">R</button><button data-k="KeyA" aria-label="links">◀</button><button data-k="KeyS" aria-label="rückwärts">▼</button><button data-k="KeyD" aria-label="rechts">▶</button><button data-k="KeyG" aria-label="Laden">G</button><button data-k="Space" aria-label="springen oder bremsen">␣</button><button data-k="KeyF" aria-label="angreifen">F</button><button data-k="KeyI" aria-label="Inventar">I</button><button data-k="ShiftLeft" aria-label="rennen">⇧</button><button data-k="KeyH" aria-label="nachladen">H · Nachladen</button></div>
+<div id="touch"><button data-k="KeyQ" aria-label="nach links drehen">↺</button><button data-k="KeyW" aria-label="vorwärts">▲</button><button data-k="KeyE" aria-label="nach rechts drehen">↻</button><button data-k="KeyR" aria-label="ein- oder aussteigen">R</button><button data-k="KeyA" aria-label="links">◀</button><button data-k="KeyS" aria-label="rückwärts">▼</button><button data-k="KeyD" aria-label="rechts">▶</button><button data-k="KeyG" aria-label="Laden">G</button><button data-k="Space" aria-label="springen oder bremsen">␣</button><button data-k="KeyF" aria-label="angreifen">F</button><button data-k="KeyI" aria-label="Inventar">I</button><button data-k="ShiftLeft" aria-label="rennen">⇧</button><button data-k="KeyV" aria-label="zielen">◎</button><button data-k="KeyH" aria-label="nachladen">H · Nachladen</button><button data-k="Tab" aria-label="Waffenrad">☰</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id),R=Math.random,pick=a=>a[R()*a.length|0];
@@ -329,10 +338,10 @@ for(const k in cheats){const b=document.createElement('button');b.textContent=k+
 const phone=()=>$('phone').style.display=$('phone').style.display=='block'?'none':'block';
 $('hb').onclick=()=>{phone();$('hb').blur()};
 $('code').onkeydown=e=>{if(e.key=='Enter'){cheat(e.target.value);e.target.value='';e.target.blur()}};
-function press(k){if(arrest||dead)return;keys[k]=true;if(k=='KeyR'||k=='Enter')enter();extra(k);if(k=='KeyT')phone();if(k=='Space'){if(!drive&&onGround)hvy=11.5;else if(drive&&on.hop&&drive.g.position.y<=carFloor(drive)+.05)drive.vy=14}}
+function press(k){if(arrest||dead)return;keys[k]=true;if(k=='Tab')return wheelShow(true);if(k=='KeyR'||k=='Enter')enter();extra(k);if(k=='KeyT')phone();if(k=='Space'){if(!drive&&onGround)hvy=11.5;else if(drive&&on.hop&&drive.g.position.y<=carFloor(drive)+.05)drive.vy=14}}
 const code=e=>e.code||(e.key==' '?'Space':e.key.length==1?'Key'+e.key.toUpperCase():e.key);
-addEventListener('keydown',e=>{if(e.target.id=='code')return;const k=code(e);if(k.startsWith('Arrow')||k=='Space')e.preventDefault();if(!e.repeat)press(k)});
-addEventListener('keyup',e=>keys[code(e)]=false);
+addEventListener('keydown',e=>{if(e.target.id=='code')return;const k=code(e);if(k.startsWith('Arrow')||k=='Space'||k=='Tab')e.preventDefault();if(!e.repeat)press(k)});
+addEventListener('keyup',e=>{const k=code(e);keys[k]=false;if(k=='Tab')wheelShow(false)});
 const cv=ren.domElement;cv.tabIndex=0;cv.style.outline='none';cv.focus();
 // --- Safari/iOS: kein Pinch-Zoom, kein Doppeltipp-Zoom, keine Textauswahl -----
 for(const ev of['gesturestart','gesturechange','gestureend'])
@@ -344,10 +353,15 @@ let tapT=0;
 addEventListener('touchstart',e=>{const t=e.timeStamp||performance.now();
  if(t-tapT<350&&e.touches.length<2&&e.target.id!='code')e.preventDefault();tapT=t},{passive:false});
 addEventListener('touchmove',e=>{if(e.target.id!='code'&&!e.target.closest('#phone,#menu'))e.preventDefault()},{passive:false});
-let drag=null;cv.onpointerdown=e=>{e.preventDefault();window.focus();cv.focus();drag=[e.clientX,e.clientY,e.pointerId];cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag||e.pointerId!=drag[2])return;yaw-=(e.clientX-drag[0])*.006;pitch=Math.max(0,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag[0]=e.clientX;drag[1]=e.clientY;dragT=performance.now()};
-cv.onpointerup=()=>{if(drag&&!drive&&performance.now()-dragT>250)attack();drag=null};cv.onpointercancel=()=>drag=null;
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+let drag=null;cv.onpointerdown=e=>{e.preventDefault();window.focus();cv.focus();if(e.button==2)rmb=true;drag=[e.clientX,e.clientY,e.pointerId,e.button];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag||e.pointerId!=drag[2])return;yaw-=(e.clientX-drag[0])*.006;
+if(zielt())aimP=Math.max(-.55,Math.min(.5,aimP-(e.clientY-drag[1])*.004));
+else pitch=Math.max(0,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));
+drag[0]=e.clientX;drag[1]=e.clientY;dragT=performance.now()};
+cv.onpointerup=e=>{if(e.button==2)rmb=false;
+if(drag&&drag[3]!=2&&!drive&&performance.now()-dragT>250)attack();drag=null};
+cv.onpointercancel=()=>{drag=null;rmb=false};
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;rmb=false;wheelShow(false)});
 document.querySelectorAll('#touch button').forEach(b=>{b.onpointerdown=()=>press(b.dataset.k);b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[b.dataset.k]=false});
 
 const mg=$('map').getContext('2d');
@@ -369,14 +383,15 @@ if(job){mg.fillStyle='#0f0';mg.fillRect(job.x-12,job.z-12,24,24)}
 mg.translate(p.x,p.z);mg.rotate(-a);mg.fillStyle='#ff4f7b';mg.beginPath();mg.moveTo(0,12);mg.lineTo(-8,-9);mg.lineTo(8,-9);mg.fill();
 mg.setTransform(1,0,0,1,0,0)}
 
-let last=performance.now();const look=new T.Vector3();let camD=10,hudT=0,qT=0,qN=0,sgT=0,lastSt='',lastHp=-1;
+let last=performance.now();const look=new T.Vector3(),blick=new T.Vector3(),tmpV=new T.Vector3();let camD=10,hudT=0,qT=0,qN=0,sgT=0,lastSt='',lastHp=-1;
 function camHit(x,y,z){if(solidHit(x,z,.5,y-STEP))return true;
 for(let i=0;i<cars.length;i++){const c=cars[i];if(c===drive)continue;const q=c.g.position;
 if(Math.abs(q.x-x)>7||Math.abs(q.z-z)>7||y>q.y+c.t.h+2.4||y<q.y-.4)continue;
 const dx=x-q.x,dz=z-q.z,sa=Math.sin(c.a),ca=Math.cos(c.a);
 if(Math.abs(dx*sa+dz*ca)<c.t.l*.5+.5&&Math.abs(dx*ca-dz*sa)<c.t.w*.5+.5)return true}
 return false}
-function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;requestAnimationFrame(loop);
+function loop(now){const raw=Math.min((now-last)/1000,.05);last=now;requestAnimationFrame(loop);
+const dt=wheelOn?raw*.2:raw;
 const up=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),grav=on.moon?7:28;
 hit-=dt;
 if(reloadWeapon){reloadLeft-=dt;if(reloadLeft<=0)finishReload()}
@@ -399,21 +414,38 @@ if(weapon!='Faust'&&!reloadWeapon)me.arms[1][0].rotation.x=-1.4+me.arms[1][0].ro
 const fy=groundAt(me.position.x,me.position.z,.6,me.position.y);
 hvy-=grav*dt;let ny=me.position.y+hvy*dt;
 if(ny<=fy){ny=fy;hvy=0;onGround=true}else onGround=false;
-me.position.y=ny;me.rotation.y=ha}
+me.position.y=ny;if(zielt())ha=yaw;me.rotation.y=ha}
 const turnK=(keys.KeyQ?1:0)-(keys.KeyE?1:0);
 if(turnK){yaw+=turnK*2.2*dt;dragT=now}   // zaehlt als Handsteuerung: Auto-Zentrierung pausiert
 const p=(drive?drive.g:me).position,a=drive?drive.a:ha;
 if(drive&&now-dragT>1500)yaw+=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))*(1-Math.exp(-4*dt));
-const want=drive?16:10,sy=Math.sin(pitch),cy=Math.cos(pitch),ex=-Math.sin(yaw)*cy,ez=-Math.cos(yaw)*cy;
+if(drive||dead||arrest)aimTog=false;
+aim+=((zielt()?1:0)-aim)*(1-Math.exp(-14*dt));
+if(aim<.01&&aimP)aimP-=aimP*Math.min(1,dt*3);
+const want=drive?16:10-6.6*aim,sy=Math.sin(pitch)*(1-aim),cq=Math.cos(pitch),cy=cq+(1-cq)*aim,
+ ex=-Math.sin(yaw)*cy,ez=-Math.cos(yaw)*cy;
 let cfit=want;
 for(let t=3.4;t<=want;t+=1.1){const y=p.y+2.5+sy*t;
 if(y<20&&camHit(p.x+ex*t,y,p.z+ez*t)){cfit=Math.max(3.2,t-1.1);break}}
 camD+=(cfit-camD)*(1-Math.exp(-(cfit<camD?30:3.5)*dt));
-look.set(p.x+ex*camD,p.y+2.5+sy*camD,p.z+ez*camD);
-cam.position.lerp(look,1-Math.exp(-12*dt));cam.lookAt(p.x,p.y+2.3,p.z);
+look.set(p.x+ex*camD-Math.cos(yaw)*1.15*aim,p.y+2.5+sy*camD-.1*aim,p.z+ez*camD+Math.sin(yaw)*1.15*aim);
+cam.position.lerp(look,1-Math.exp(-12*dt));
+blick.set(p.x,p.y+2.3,p.z);
+if(aim>.001){const ad=aimDir(0);tmpV.copy(cam.position).addScaledVector(ad,60);blick.lerp(tmpV,aim)}
+cam.lookAt(blick);
+const fv=65-15*aim;if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
 sun.position.set(p.x-60,90,p.z+40);sun.target.position.copy(p);
 sea.position.y=-.6+Math.sin(now/900)*.08;
 if(muzzleUntil&&now>=muzzleUntil){muzzleUntil=0;muzzleFlash.visible=muzzleLight.visible=false;muzzleLight.intensity=0}
+if(spurT&&now>=spurT){spurT=0;SPUR.visible=false}
+if(kopfT&&now>=kopfT){kopfT=0;KOPF.visible=false}
+const cr=$('cross');
+if(aim>.02&&weapon!='Faust'){if(cr.style.display!='block')cr.style.display='block';
+ const rr=Math.round(13+spread()*620);
+ if(rr!=crR){crR=rr;const k=cr.children;
+  k[0].style.transform='translate(-1px,'+(-rr-9)+'px)';k[1].style.transform='translate(-1px,'+rr+'px)';
+  k[2].style.transform='translate('+(-rr-9)+'px,-1px)';k[3].style.transform='translate('+rr+'px,-1px)'}}
+else if(cr.style.display!='none')cr.style.display='none';
 if((hudT-=dt)<0){hudT=.1;$('info').textContent='★'.repeat(stars)+'☆'.repeat(5-stars)+' · '+money+' € · Leben '+Math.max(0,hp|0)+' · '+(drive?drive.t.n+' '+Math.abs(drive.v*3.6|0)+' km/h, Tank '+(drive.fuel|0)+'%':weapon)+(job?' · Pizza: '+Math.ceil(job.t)+' s':'')+' · Aua: '+aua;
  const ah=$('ammoHud');ah.style.display=weapon=='Faust'?'none':'block';ah.classList.toggle('empty',weapon!='Faust'&&!inMag[weapon]&&!reloadWeapon);
  ah.textContent=weapon=='Faust'?'':weapon+' · '+(reloadWeapon?'lädt …':inMag[weapon]+' / '+ammo[weapon]);
@@ -451,15 +483,113 @@ function shop(){const p=here(),s=SHOPS.find(s=>Math.hypot(p.x-s.x,p.z-s.z+12)<9)
 const gun=(n,c,a)=>[n+' + '+a+' Schuss: '+c+' €',()=>buy(c,()=>{if(!owned.includes(n))owned.push(n);ammo[n]+=a;setWeapon(n);startReload(n)})];
 menu(s.n,{clothes:[['Neues Outfit: 60 €',()=>buy(60,()=>{const n=mat(R()*0xffffff|0),old=me.shirt||mat(0xff4f7b);me.traverse(o=>{if(o.material==old)o.material=n});me.shirt=n})]],hospital:[['Behandlung: 40 €',()=>buy(40,()=>hp=100)]],market:[['3 Döner: 20 €',()=>buy(20,()=>bag.Döner+=3)],['Kanister: 20 €',()=>buy(20,()=>bag.Kanister++)],['30 Schuss: 60 €',()=>{if(weapon=='Faust')return say('Erst eine Schusswaffe wählen');buy(60,()=>{ammo[weapon]+=30;startReload(weapon)})}]],paint:[['Umlackieren, Sterne weg: 200 €',()=>{if(!drive)return say('Fahr mit dem Auto vor');buy(200,()=>{drive.t={...drive.t,c:R()*0xffffff|0};stars=0})}]],casino:[['50 € setzen',()=>{if(money<50)return say('Zu wenig Geld');const w=R()<.47;money+=w?50:-50;say(w?'Gewonnen!':'Verloren!')}]],gym:[['Training, schneller laufen: 100 €',()=>buy(100,()=>fit=Math.min(1.5,fit+.1))]],food:[['Döner einpacken: 8 €',()=>buy(8,()=>bag.Döner++)],['Festmahl, volles Leben: 20 €',()=>buy(20,()=>hp=100)]],gun:[gun('Pistole',150,30),gun('Blitzer',500,120),gun('Schrotflinte',650,24),gun('Scharfschützengewehr',1500,15),gun('Brezel-Bazooka',1200,8)],gas:[['Volltanken: 30 €',()=>{if(!drive)return say('Fahr mit dem Auto vor');buy(30,()=>drive.fuel=100)}],['Kanister: 25 €',()=>buy(25,()=>bag.Kanister++)]],cop:[['Bußgeld, Sterne weg: '+stars*200+' €',()=>buy(stars*200,()=>stars=0)]],job:[['Pizza ausliefern (60 s)',()=>{let t;do t={x:(R()*8|0)*60-210,z:(R()*8|0)*60-233.5,t:60};while(Math.hypot(t.x-p.x,t.z-p.z)<120);job=t;beam.position.set(t.x,20,t.z);say('Zum grünen Punkt!');$('menu').style.display='none'}]],car:[6,9,10].map(i=>[types[i].n+': '+(i==6?900:600)+' €',()=>buy(i==6?900:600,()=>spawn(types[i]))])}[s.k])}
 function inventory(){menu('Inventar · '+money+' €',[...owned.map(w=>[(w==weapon?'✔ ':'')+w+(w=='Faust'?'':' · '+inMag[w]+' / '+ammo[w]),()=>{setWeapon(w);inventory()}]),['Döner essen ('+bag.Döner+')',()=>{if(bag.Döner){bag.Döner--;hp=Math.min(100,hp+35)}inventory()}],['Kanister nutzen ('+bag.Kanister+')',()=>{if(bag.Kanister&&drive){bag.Kanister--;drive.fuel=Math.min(100,drive.fuel+50)}inventory()}]])}
+/* ---- Zielen ---------------------------------------------------------- */
+let aim=0,aimP=0,aimTog=false,rmb=false,crR=-1;
+const zielt=()=>!drive&&!dead&&!arrest&&(rmb||aimTog);
+function spread(){const lauf=on.turbo||keys.ShiftLeft||keys.ShiftRight;
+return .028*(zielt()?.5:1.8)*(1+amp*(lauf?1.9:.8))}
+const AD=new T.Vector3(),ART=new T.Vector3(),AUP=new T.Vector3();
+function aimDir(sp){AD.set(Math.sin(yaw)*Math.cos(aimP),Math.sin(aimP),Math.cos(yaw)*Math.cos(aimP));
+if(sp){const a=R()*6.283,r=sp*Math.sqrt(R());
+ ART.set(-Math.cos(yaw),0,Math.sin(yaw));AUP.crossVectors(ART,AD).normalize();
+ AD.addScaledVector(ART,Math.cos(a)*r).addScaledVector(AUP,Math.sin(a)*r).normalize()}
+return AD}
+function muzzlePos(){if(drive){const q=here(),a=drive.a;return new T.Vector3(q.x+Math.sin(a)*1.5,q.y+1.5,q.z+Math.cos(a)*1.5)}
+const g=playerGuns[weapon];if(!g)return new T.Vector3(me.position.x,me.position.y+2.15,me.position.z);
+me.updateMatrixWorld(true);return g.localToWorld(new T.Vector3(0,0,weaponAssets[weapon].muzzle))}
+/* Sichtlinie: Schrittraster entlang des Strahls, damit Waende blocken */
+function freiBis(o,d,t){const n=Math.max(2,t/2.5|0);
+for(let i=1;i<=n;i++){const f=t*i/n,y=o.y+d.y*f;
+ if(y<.05)return false;
+ if(solidHit(o.x+d.x*f,o.z+d.z*f,0,y))return false}
+return true}
+/* Treffertest: naechstes Ziel am Strahl, Zielhilfe 1,5 Grad */
+function shootRay(o,d,range){const hd=d.x*d.x+d.z*d.z;if(hd<1e-6)return null;
+let best=null,bt=range,kopf=false;
+for(const e of[...peds,...cops,...officers,...soldiers]){if(e.down)continue;
+ const q=e.g.position,t=((q.x-o.x)*d.x+(q.z-o.z)*d.z)/hd;
+ if(t<1.5||t>bt)continue;
+ const tol=.42+t*.0262,sx=o.x+d.x*t-q.x,sz=o.z+d.z*t-q.z;
+ if(Math.hypot(sx,sz)>tol)continue;
+ const y=o.y+d.y*t,top=e.lights?2.2:3.1;
+ if(y<q.y+.1||y>q.y+top)continue;
+ if(!freiBis(o,d,t))continue;
+ best=e;bt=t;kopf=!e.lights&&y>q.y+2.62&&Math.hypot(sx,sz)<.34}
+return best?{e:best,t:bt,kopf}:null}
+/* Leuchtspur und Kopftreffer-Marke, beide wiederverwendet */
+const SPUR=new T.Mesh(new T.BoxGeometry(.09,.09,1),new T.MeshBasicMaterial({color:0xffee66}));
+SPUR.castShadow=SPUR.receiveShadow=false;SPUR.visible=false;SPUR.position.y=-99;scene.add(SPUR);
+const KOPF=mesh(ball,new T.MeshBasicMaterial({color:0xff2b3d,transparent:true,opacity:.85}),0,-99,0);
+KOPF.castShadow=KOPF.receiveShadow=false;KOPF.visible=false;KOPF.scale.setScalar(.22);
+let spurT=0,kopfT=0;
+function spur(ax,ay,az,bx,by,bz){const len=Math.hypot(bx-ax,by-ay,bz-az)||1;
+SPUR.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);SPUR.scale.set(1,1,len);
+SPUR.lookAt(bx,by,bz);SPUR.visible=true;spurT=performance.now()+70}
+function markKopf(x,y,z){KOPF.position.set(x,y,z);KOPF.visible=true;kopfT=performance.now()+340}
+function treffer(best,dx,dz,kopf){const boom=weapon=='Brezel-Bazooka';
+if(best.lights){best.life-=(boom?3:1)*(kopf?2:1);if(best.life<=0){scene.remove(best.g);cars.splice(cars.indexOf(best),1);cops.splice(cops.indexOf(best),1);money+=50}crime(1)}
+else{const q=best.g.position;q.x+=dx*1.5;q.z+=dz*1.5;say(kopf?'KOPFTREFFER!':'BAM!');
+ for(const o of boom?peds.filter(o=>o.g.position.distanceTo(q)<10):[best])o.down=kopf?16:8;
+ money+=(kopf?12:5)+(R()*20|0);crime(1);if(kopf)markKopf(q.x,q.y+2.75,q.z)}}
+/* ---- Waffenrad ------------------------------------------------------- */
+const GUNS=Object.keys(guns),WNAME={Faust:['Faust'],Pistole:['Pistole'],Blitzer:['Blitzer'],
+Schrotflinte:['Schrot-','flinte'],'Scharfschützengewehr':['Scharf-','schütze'],'Brezel-Bazooka':['Brezel-','Bazooka']};
+let wheelOn=false,wheelSel=0,wheelDown=false;
+function wheelSize(){const c=$('wheelC'),d=Math.min(2,devicePixelRatio||1),
+s=Math.max(230,Math.min(390,Math.min(innerWidth,innerHeight)-60));
+c._s=s;c._d=d;c.style.width=c.style.height=s+'px';c.width=c.height=Math.round(s*d)}
+function wheelDraw(){const c=$('wheelC'),g=c.getContext('2d'),d=c._d||1,S=(c._s||320)/2,n=GUNS.length,TA=6.283/n;
+g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S*2,S*2);g.save();g.translate(S,S);
+g.textAlign='center';g.textBaseline='middle';
+for(let i=0;i<n;i++){const w=GUNS[i],has=owned.includes(w),sel=i==wheelSel,
+ a0=-1.5708+(i-.5)*TA+.035,a1=-1.5708+(i+.5)*TA-.035;
+ g.beginPath();g.arc(0,0,S-4,a0,a1);g.arc(0,0,S*.40,a1,a0,true);g.closePath();
+ g.fillStyle=sel?'rgba(255,207,63,.93)':has?'rgba(16,19,27,.80)':'rgba(16,19,27,.40)';g.fill();
+ g.lineWidth=2;g.strokeStyle=sel?'#fff':'rgba(255,255,255,.28)';g.stroke();
+ const am=(a0+a1)/2,tx=Math.cos(am)*S*.70,ty=Math.sin(am)*S*.70,L=WNAME[w]||[w];
+ g.fillStyle=sel?'#10131b':has?'#fff':'rgba(255,255,255,.45)';
+ g.font='bold 14px system-ui,sans-serif';
+ for(let j=0;j<L.length;j++)g.fillText(L[j],tx,ty-(L.length-1)*8+j*16);
+ g.font='bold 12px system-ui,sans-serif';
+ g.fillText(w=='Faust'?'∞':has?inMag[w]+' / '+ammo[w]:'—',tx,ty+(L.length-1)*8+17)}
+g.beginPath();g.arc(0,0,S*.37,0,6.284);g.fillStyle='rgba(16,19,27,.85)';g.fill();
+const cur=GUNS[wheelSel],hat=owned.includes(cur);
+g.fillStyle='#fff';g.font='bold 16px system-ui,sans-serif';g.fillText(cur,0,-10);
+g.font='bold 13px system-ui,sans-serif';g.fillStyle=hat?'#ffcf3f':'#ff8080';
+g.fillText(hat?(cur=='Faust'?'immer dabei':inMag[cur]+' / '+ammo[cur]):'nicht gekauft',0,11);
+g.restore()}
+function wheelPick(x,y){const r=$('wheelC').getBoundingClientRect(),
+dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);
+if(Math.hypot(dx,dy)<r.width*.19)return;
+const n=GUNS.length,TA=6.283/n;let i=Math.round((Math.atan2(dy,dx)+1.5708)/TA)%n;
+if(i<0)i+=n;
+if(i!=wheelSel){wheelSel=i;wheelDraw()}}
+function wheelShow(v){if(v==wheelOn||(v&&(dead||arrest)))return;wheelOn=v;
+$('wheel').style.display=v?'block':'none';
+if(v){wheelSize();wheelSel=Math.max(0,GUNS.indexOf(weapon));wheelDraw();return}
+wheelDown=false;const w=GUNS[wheelSel];
+if(!owned.includes(w))say(w+' hast du nicht');else if(w!=weapon)setWeapon(w)}
+$('wheel').onpointerdown=e=>{e.preventDefault();wheelDown=true;wheelPick(e.clientX,e.clientY)};
+$('wheel').onpointermove=e=>{if(wheelOn&&(e.pointerType!='touch'||wheelDown))wheelPick(e.clientX,e.clientY)};
+$('wheel').onpointerup=()=>{if(wheelDown)wheelShow(false)};
+addEventListener('wheel',e=>{if(!wheelOn)return;e.preventDefault();
+const n=GUNS.length;wheelSel=((wheelSel+(e.deltaY>0?1:-1))%n+n)%n;wheelDraw()},{passive:false});
+addEventListener('resize',()=>{if(wheelOn){wheelSize();wheelDraw()}});
 function attack(){if(cool>0)return;if(drive&&(drive.t.tank||drive.t.fly))return fire();const[range,cd]=guns[weapon];if(weapon=='Faust')punch=.35;
 if(weapon!='Faust'){if(reloadWeapon)return say('Nachladen …');if(!inMag[weapon]){if(!startReload(weapon))say('Keine Munition');return}inMag[weapon]--;if(!inMag[weapon])startReload(weapon)}cool=cd;
-if(!drive){ha=yaw;me.rotation.y=ha}const p=here(),a=drive?drive.a:ha,dx=Math.sin(a),dz=Math.cos(a);let best,bd=range;
+if(!drive){ha=yaw;me.rotation.y=ha}const p=here(),a=drive?drive.a:ha,dx=Math.sin(a),dz=Math.cos(a);
+if(zielt()&&weapon!='Faust'){showMuzzle();const d=aimDir(spread()).clone(),o=cam.position,
+ r=shootRay(o,d,range),w=r?r.t:range,m=muzzlePos();
+ spur(m.x,m.y,m.z,o.x+d.x*w,o.y+d.y*w,o.z+d.z*w);crime(stars?0:1);
+ if(r)treffer(r.e,d.x,d.z,r.kopf);return}
+let best,bd=range;
 for(const o of[...peds,...cops,...officers,...soldiers]){const q=o.g.position,ex=q.x-p.x,ez=q.z-p.z,d=Math.hypot(ex,ez);if(!o.down&&d<bd&&(ex*dx+ez*dz)/d>(weapon=='Faust'?.4:.9)){best=o;bd=d}}
-if(weapon!='Faust'){showMuzzle();const l=box(.12,.12,bd,new T.MeshBasicMaterial({color:0xffee66}),p.x+dx*bd/2,p.y+(drive?1.5:2.15),p.z+dz*bd/2);l.rotation.y=a;setTimeout(()=>scene.remove(l),70);crime(stars?0:1)}
-if(!best)return;const boom=weapon=='Brezel-Bazooka';
-if(best.lights){best.life-=boom?3:1;if(best.life<=0){scene.remove(best.g);cars.splice(cars.indexOf(best),1);cops.splice(cops.indexOf(best),1);money+=50}crime(1)}
-else{const q=best.g.position;q.x+=dx*1.5;q.z+=dz*1.5;say('BAM!');for(const o of boom?peds.filter(o=>o.g.position.distanceTo(q)<10):[best])o.down=8;money+=5+(R()*20|0);crime(1)}}
-function extra(k){if(k=='KeyF')attack();if(k=='KeyG')shop();if(k=='KeyI')inventory();if(k=='KeyH')startReload();const w=owned[+k.slice(-1)-1];if(k.startsWith('Digit')&&w)setWeapon(w);if((k=='KeyR'||k=='Enter')&&drive){drive.cop=false;const i=cops.indexOf(drive);if(i>=0){cops.splice(i,1);crime(2)}}}
+if(weapon!='Faust'){showMuzzle();const m=muzzlePos(),h=p.y+(drive?1.5:2.15);
+ spur(m.x,m.y,m.z,p.x+dx*bd,h,p.z+dz*bd);crime(stars?0:1);
+ if(best&&R()<Math.min(.6,spread()*3))best=null}
+if(!best)return;treffer(best,dx,dz,false)}
+function extra(k){if(k=='KeyF')attack();if(k=='KeyG')shop();if(k=='KeyI')inventory();if(k=='KeyH')startReload();if(k=='KeyV')aimTog=!aimTog;
+const w=owned[+k.slice(-1)-1];if(k.startsWith('Digit')&&w){setWeapon(w);if(wheelOn){wheelSel=Math.max(0,GUNS.indexOf(weapon));wheelDraw()}}if((k=='KeyR'||k=='Enter')&&drive){drive.cop=false;const i=cops.indexOf(drive);if(i>=0){cops.splice(i,1);crime(2)}}}
 function die(){dead=.001;deadAt=here().clone();if(drive)drive.v=0;hvy=0;reloadWeapon=null;reloadLeft=0;
 $('wasted').style.display='block';$('msg').textContent='';
 requestAnimationFrame(()=>{$('wasted').classList.add('on');ren.domElement.classList.add('grau')})}
