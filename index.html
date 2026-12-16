@@ -176,7 +176,6 @@ const trunks=new T.InstancedMesh(new T.CylinderGeometry(.4,.6,3,6),mat(0x6b4a2e)
 for(let i=0,n=0;i<3000&&n<600;i++){const x=-750+R()*940,z=R()*1460-730;if((x>20&&x<245&&z<-380&&z>-650)||(Math.abs(x)<275&&Math.abs(z)<275)||near(x,z,5)||blocked(x,z,3))continue;trunks.setMatrixAt(n,m4.makeTranslation(x,1.5,z));crowns.setMatrixAt(n++,m4.makeTranslation(x,6,z));solids.push({x,z,w:.6,d:.6,h:3})}
 scene.add(trunks,crowns);
 box(50,1,1540,0xead59b,275,-.45,0);
-const sea=box(600,1,1600,new T.MeshStandardMaterial({color:0x1f7fa8,roughness:.15,metalness:.5}),600,-.6,0);
 for(let z=-230;z<240;z+=26){tree(258+R()*8,z,true);if(R()<.6){mesh(new T.ConeGeometry(2.5,1,10),pick([0xff4f7b,0xffcf3f,0x39c6c6]),283,2.6,z+9);box(.2,2.5,.2,0xffffff,283,1.2,z+9)}}
 
 const types=[
@@ -329,7 +328,7 @@ TURBO:['Doppeltes Tempo',()=>on.turbo=!on.turbo],
 MOND:['Wenig Schwerkraft',()=>on.moon=!on.moon],
 FLUMMI:['Autos können springen',()=>on.hop=!on.hop],
 DISCO:['Regenbogenlack',()=>on.disco=!on.disco],
-NACHT:['Tag oder Nacht',()=>on.night=!on.night],
+NACHT:['Tag oder Nacht',()=>{uhr=istNacht()?.33:.86}],
 RENNER:['Sportwagen liefern',()=>spawn(types[1])],
 BUS:['Bus liefern',()=>spawn(types[4])],
 MONSTER:['Monstertruck liefern',()=>{spawn(types[2]).g.scale.set(1.8,1.8,1.8)}],
@@ -388,7 +387,9 @@ if(stars){mg.fillStyle='#3da2ff';for(const c of cops)if(c.art!='heli')mg.fillRec
  mg.fillStyle='#fff';for(const c of cops)if(c.art=='heli')mg.fillRect(c.g.position.x-6,c.g.position.z-6,12,12);
  if(phase==3){mg.strokeStyle='#ffcf3f';mg.lineWidth=3;mg.beginPath();mg.arc(known.x,known.z,Math.max(8,suchR),0,6.283);mg.stroke()}}
 if(job){mg.fillStyle='#0f0';mg.fillRect(job.x-12,job.z-12,24,24)}
-mg.translate(p.x,p.z);mg.rotate(-a);mg.fillStyle='#ff4f7b';mg.beginPath();mg.moveTo(0,12);mg.lineTo(-8,-9);mg.lineTo(8,-9);mg.fill();
+mg.setTransform(1,0,0,1,0,0);
+if(nachtF>.02){mg.fillStyle='rgba(8,12,28,'+(nachtF*.5).toFixed(2)+')';mg.fillRect(0,0,140,140)}
+mg.setTransform(1,0,0,1,70,70);mg.rotate(-a);mg.fillStyle='#ff4f7b';mg.beginPath();mg.moveTo(0,8);mg.lineTo(-5.5,-6);mg.lineTo(5.5,-6);mg.fill();
 mg.setTransform(1,0,0,1,0,0)}
 
 /* ---- Wetter ---------------------------------------------------------- */
@@ -419,17 +420,10 @@ ZIELF.set(wZiel.himmel);WHIMMEL.lerp(ZIELF,e);
 wet+=(wZiel.nass-wet)*(1-Math.exp(-dt/(wZiel.nass>wet?22:140)));
 decke+=(W.schnee-decke)*(1-Math.exp(-dt/45));
 const far=Math.max(60,850*W.weite);scene.fog.far=far;scene.fog.near=Math.min(200,far*.25);
-HFARBE.copy(WHIMMEL);
-if(on.night)HFARBE.set(0x0c1230).lerp(WHIMMEL,.12);
-sun.intensity=(on.night?.2:1.1)*(.25+.75*W.sonne);
-hemi.intensity=(on.night?.3:.75)*(1-.22*W.wolke);
 if(W.regen>1.15&&R()<dt*.4)blitz=1;
-if(blitz>0){blitz-=dt*3.2;const f=Math.max(0,blitz);
- hemi.intensity+=f*2.6;HFARBE.lerp(WEISS,f*.7);
- if(blitz<=0){blitz=0;donner=.5+R()*1.6}}
+if(blitz>0){blitz-=dt*3.2;if(blitz<=0){blitz=0;donner=.5+R()*1.6}}
 if(donner>0){donner-=dt;if(donner<=0){donner=0;beben=.5}}
 if(beben>0)beben=Math.max(0,beben-dt);
-scene.background.copy(HFARBE);scene.fog.color.copy(HFARBE);
 for(const m of NASS){m.roughness=.82-.66*wet;m.metalness=.04+.52*wet;
  m.color.copy(m._b).lerp(SCHNEEF,decke*.7)}
 GRASS.color.copy(GRASSB).lerp(SCHNEEF,decke*.82);
@@ -486,6 +480,118 @@ if(Math.abs(q.x-x)>7||Math.abs(q.z-z)>7||y>q.y+c.t.h+2.4||y<q.y-.4)continue;
 const dx=x-q.x,dz=z-q.z,sa=Math.sin(c.a),ca=Math.cos(c.a);
 if(Math.abs(dx*sa+dz*ca)<c.t.l*.5+.5&&Math.abs(dx*ca-dz*sa)<c.t.w*.5+.5)return true}
 return false}
+/* ---- Himmel, Wasser, Tag und Nacht ----------------------------------- */
+const UHRTAG=1200;
+let uhr=.34,sonneH=1,nachtF=0,daemmer=0;
+const PAL={tag:[0x3f74c8,0x9fc6ee,0xd4e6f6,0xfff3d0],daem:[0x2b3f78,0xe08a4a,0xf3c391,0xffb067],
+nacht:[0x05080f,0x101a31,0x1d2a44,0x9fb6ff]};
+const HOBEN=new T.Color(),HMITTE=new T.Color(),HUNTEN=new T.Color(),HLICHT=new T.Color(),HTMP=new T.Color(),
+SONNED=new T.Vector3(1,1,0),MONDD=new T.Vector3(-1,-1,0);
+function palMisch(ziel,i,d,n){ziel.setHex(PAL.tag[i]);HTMP.setHex(PAL.daem[i]);ziel.lerp(HTMP,d);HTMP.setHex(PAL.nacht[i]);ziel.lerp(HTMP,n)}
+const HIMMELM=new T.ShaderMaterial({uniforms:{oben:{value:HOBEN},mitte:{value:HMITTE},unten:{value:HUNTEN},
+ glanz:{value:new T.Color(0xffd9a0)},sonneD:{value:SONNED},mondD:{value:MONDD},tag:{value:1},nacht:{value:0}},
+vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:['uniform vec3 oben,mitte,unten,glanz,sonneD,mondD;uniform float tag,nacht;varying vec3 vD;',
+'void main(){vec3 d=normalize(vD);float h=d.y;',
+'vec3 c=mix(mix(unten,mitte,smoothstep(-.2,.1,h)),oben,smoothstep(.04,.62,h));',
+'float s=max(dot(d,normalize(sonneD)),0.);',
+'c+=glanz*(pow(s,7.)*.32+pow(s,160.)*1.1)*tag;',
+'c=mix(c,vec3(1.,.97,.9),smoothstep(.9986,.9994,s)*tag);',
+'float m=max(dot(d,normalize(mondD)),0.);',
+'c=mix(c,vec3(.93,.94,1.),smoothstep(.9988,.9995,m)*nacht);',
+'gl_FragColor=vec4(c,1.);}'].join('\n'),side:T.BackSide,depthWrite:false,fog:false});
+const HIMMEL=new T.Mesh(new T.SphereGeometry(1,24,16),HIMMELM);
+HIMMEL.scale.setScalar(900);HIMMEL.frustumCulled=false;HIMMEL.renderOrder=-1;HIMMEL.castShadow=HIMMEL.receiveShadow=false;scene.add(HIMMEL);
+const STN=LOW?260:560,stPos=new Float32Array(STN*3);
+for(let i=0;i<STN;i++){const u=R()*6.283,v=Math.acos(R()*.995),r=870;
+stPos[i*3]=Math.sin(v)*Math.cos(u)*r;stPos[i*3+1]=Math.cos(v)*r*.92+30;stPos[i*3+2]=Math.sin(v)*Math.sin(u)*r}
+const stGeo=new T.BufferGeometry();stGeo.setAttribute('position',new T.BufferAttribute(stPos,3));
+const STERNE=new T.Points(stGeo,new T.PointsMaterial({color:0xffffff,size:2.1,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));
+STERNE.frustumCulled=false;STERNE.renderOrder=-1;STERNE.visible=false;scene.add(STERNE);
+const WELLE=['float a=.17+.5*wind;','vec2 p=w.xz*.5;','float h=sin(dot(p,vec2(.94,.34))*.21+zeit*1.15)*a',
+'+sin(dot(p,vec2(-.42,.91))*.37+zeit*1.75)*a*.52;'].join('\n');
+const WASSERM=new T.ShaderMaterial({uniforms:{zeit:{value:0},wind:{value:0},oben:{value:HOBEN},mitte:{value:HMITTE},
+ tief:{value:new T.Color(0x0d3c55)},sonneF:{value:HLICHT},sonneD:{value:SONNED},
+ nebelF:{value:new T.Color(0x8fc4ee)},nebelNah:{value:200},nebelFern:{value:850},licht:{value:1}},
+vertexShader:['uniform float zeit,wind;varying vec3 vW;varying float vD;',
+'void main(){vec4 w=modelMatrix*vec4(position,1.);',WELLE,'w.y+=h;vW=w.xyz;',
+'vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}'].join('\n'),
+fragmentShader:['uniform float zeit,wind,nebelNah,nebelFern,licht;uniform vec3 oben,mitte,tief,sonneF,sonneD,nebelF;',
+'varying vec3 vW;varying float vD;',
+'void main(){vec2 p=vW.xz*.5;float a=.17+.5*wind;vec2 g=vec2(0.);',
+'g+=vec2(.94,.34)*(.21*a*cos(dot(p,vec2(.94,.34))*.21+zeit*1.15));',
+'g+=vec2(-.42,.91)*(.37*a*.52*cos(dot(p,vec2(-.42,.91))*.37+zeit*1.75));',
+'g+=vec2(.72,-.69)*(1.15*a*.14*cos(dot(p,vec2(.72,-.69))*1.15+zeit*3.1));',
+'g+=vec2(-.86,-.5)*(2.3*a*.07*cos(dot(p,vec2(-.86,-.5))*2.3+zeit*4.4));',
+'vec3 N=normalize(vec3(-g.x*.5,1.,-g.y*.5));',
+'vec3 V=normalize(cameraPosition-vW);vec3 Rv=reflect(-V,N);',
+'float f=pow(1.-max(dot(N,V),0.),3.);',
+'vec3 himmel=mix(mitte,oben,clamp(Rv.y*1.8,0.,1.));',
+'vec3 c=mix(tief,himmel,clamp(.05+f*1.05,0.,.94));',
+'c+=sonneF*pow(max(dot(Rv,normalize(sonneD)),0.),110.)*1.5;',
+'float sch=smoothstep(322.,303.,vW.x)*(.55+.45*sin(vW.z*.33+zeit*1.4));',
+'c=mix(c,vec3(.9,.95,.97)*(.12+.88*licht),clamp(sch,0.,.8));',
+'gl_FragColor=vec4(mix(c,nebelF,clamp((vD-nebelNah)/(nebelFern-nebelNah),0.,1.)),1.);}'].join('\n')});
+const sea=new T.Mesh(new T.PlaneGeometry(640,1660,LOW?28:56,LOW?40:80),WASSERM);
+sea.rotation.x=-Math.PI/2;sea.position.set(600,-.15,0);sea.frustumCulled=false;scene.add(sea);
+const NLAMP=LOW?2:6,LAMPEN=[],NSCHEIN=LOW?1:2,SCHEIN=[],KAND=[];
+let lichterAn=true;
+for(let i=0;i<NLAMP;i++){const l=new T.PointLight(0xffd7a0,0,38,2);l.castShadow=false;scene.add(l);LAMPEN.push(l)}
+for(let i=0;i<NSCHEIN;i++){const s=new T.SpotLight(0xfff0cc,0,72,.5,.5,1.3);s.castShadow=false;scene.add(s,s.target);SCHEIN.push(s)}
+function lichterSchalten(an){if(an==lichterAn)return;lichterAn=an;
+for(const l of LAMPEN)an?scene.add(l):scene.remove(l);for(const s of SCHEIN)an?scene.add(s):scene.remove(s)}
+const LAMPB=LAMPM.color.clone();
+function uhrzeit(){const m=Math.round(uhr*1440)%1440;return(m/60|0)+':'+('0'+m%60).slice(-2)}
+function istNacht(){return nachtF>.45}
+function himmelTick(dt,p){
+uhr=(uhr+dt/UHRTAG)%1;
+const az=(uhr-.25)*6.2832;sonneH=Math.sin(az);
+nachtF=Math.max(0,Math.min(1,(.07-sonneH)/.24));
+daemmer=Math.max(0,1-Math.abs(sonneH)/.34)*(1-nachtF*.55);
+const ca=Math.cos(az),L=sonneH>=0?1:-1;
+SONNED.set(ca*150,sonneH*150,60);MONDD.set(-ca*150,-sonneH*150,-60);
+sun.position.set(p.x+ca*110*L,p.y+18+Math.abs(sonneH)*120,p.z+45*L);sun.target.position.copy(p);
+const d=daemmer,n=nachtF,wol=W.wolke,fl=Math.max(0,blitz);
+palMisch(HOBEN,0,d,n);palMisch(HMITTE,1,d,n);palMisch(HUNTEN,2,d,n);palMisch(HLICHT,3,d,n);
+HTMP.copy(WHIMMEL).multiplyScalar(1-n*.86);
+HOBEN.lerp(HTMP,wol*.6);HMITTE.lerp(HTMP,wol*.72);HUNTEN.lerp(HTMP,wol*.72);
+if(fl>0){HOBEN.lerp(WEISS,fl*.7);HMITTE.lerp(WEISS,fl*.8);HUNTEN.lerp(WEISS,fl*.8)}
+HIMMELM.uniforms.tag.value=Math.max(0,1-n*1.2)*(1-wol*.55);
+HIMMELM.uniforms.nacht.value=n*(1-wol*.8);
+HIMMELM.uniforms.glanz.value.copy(HLICHT);
+STERNE.visible=n>.04&&wol<.75;
+if(STERNE.visible)STERNE.material.opacity=n*(1-wol*1.1)*.9;
+HIMMEL.position.copy(cam.position);STERNE.position.copy(cam.position);
+HFARBE.copy(HUNTEN).lerp(HMITTE,.35);
+scene.background.copy(HFARBE);scene.fog.color.copy(HFARBE);
+sun.color.copy(HLICHT);hemi.color.copy(HMITTE);
+sun.intensity=(Math.max(0,sonneH)*1.3+.16*n)*(.3+.7*W.sonne);
+hemi.intensity=(.16+.62*Math.max(0,sonneH)+.1*n)*(1-.22*wol)+fl*2.4;
+LAMPM.color.copy(LAMPB).multiplyScalar(.45+.55*n);
+const u=WASSERM.uniforms;u.zeit.value+=dt;u.wind.value=W.wind;u.tief.value.setHex(0x0d3c55).multiplyScalar(.2+.8*(1-n));
+u.nebelF.value.copy(HFARBE);u.nebelNah.value=scene.fog.near;u.nebelFern.value=scene.fog.far;
+u.licht.value=Math.max(.1,Math.min(1,.18+sonneH*1.3))*(.4+.6*W.sonne);
+lichterTick(p)}
+function lichterTick(p){const an=nachtF>.03;KAND.length=0;
+if(an!=lichterAn&&(an||nachtF<.012))lichterSchalten(an);
+if(!lichterAn)return;
+if(an){const bx=Math.round((p.x-8)/60),bz=Math.round((p.z-8)/60);
+ for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const gx=bx+dx,gz=bz+dz;
+  if(gx<-4||gx>4||gz<-4||gz>4)continue;const x=gx*60+8,z=gz*60+8;
+  KAND.push([Math.hypot(x-p.x,z-p.z),x,z])}
+ KAND.sort((a,b)=>a[0]-b[0])}
+for(let i=0;i<NLAMP;i++){const k=KAND[i],l=LAMPEN[i];
+ if(!k){l.intensity=0;continue}l.position.set(k[1],6.3,k[2]);l.intensity=1.05*nachtF}
+const fz=[];if(drive&&drive.g.position.y<40)fz.push(drive);
+if(an&&SCHEIN.length>fz.length){const jaeger=cops.filter(c=>c.art!='heli'&&!c.heim&&!c.sperre)
+ .sort((a,b)=>a.g.position.distanceToSquared(p)-b.g.position.distanceToSquared(p));
+ for(const c of jaeger){if(fz.length>=NSCHEIN)break;fz.push(c)}}
+for(let i=0;i<NSCHEIN;i++){const c=fz[i],s=SCHEIN[i];
+ if(!c||!an){s.intensity=0;continue}
+ const q=c.g.position,sx=Math.sin(c.a),cz=Math.cos(c.a),l=c.t.l*.5;
+ s.position.set(q.x+sx*l,q.y+1.1,q.z+cz*l);
+ s.target.position.set(q.x+sx*30,q.y-2,q.z+cz*30);s.target.updateMatrixWorld();
+ s.intensity=2.6*nachtF}}
 function loop(now){const raw=Math.min((now-last)/1000,.05);last=now;requestAnimationFrame(loop);
 const dt=wheelOn?raw*.2:raw;
 const up=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),grav=on.moon?7:28;
@@ -535,8 +641,7 @@ blick.set(p.x,p.y+2.3,p.z);
 if(aim>.001){const ad=aimDir(0);tmpV.copy(cam.position).addScaledVector(ad,60);blick.lerp(tmpV,aim)}
 cam.lookAt(blick);
 const fv=65-15*aim;if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
-sun.position.set(p.x-60,90,p.z+40);sun.target.position.copy(p);
-sea.position.y=-.6+Math.sin(now/900)*.08;
+himmelTick(dt,p);
 if(muzzleUntil&&now>=muzzleUntil){muzzleUntil=0;muzzleFlash.visible=muzzleLight.visible=false;muzzleLight.intensity=0}
 if(spurT&&now>=spurT){spurT=0;SPUR.visible=false}
 if(kopfT&&now>=kopfT){kopfT=0;KOPF.visible=false}
@@ -548,7 +653,7 @@ if(aim>.02&&weapon!='Faust'){if(cr.style.display!='block')cr.style.display='bloc
   k[2].style.transform='translate('+(-rr-9)+'px,-1px)';k[3].style.transform='translate('+rr+'px,-1px)'}}
 else if(cr.style.display!='none')cr.style.display='none';
 if(funkT>0&&(funkT-=dt)<=0)$('funk').style.opacity=0;
-if((hudT-=dt)<0){hudT=.1;$('info').textContent='★'.repeat(stars)+'☆'.repeat(6-stars)+' · '+money+' € · Leben '+Math.max(0,hp|0)+' · '+(drive?drive.t.n+' '+Math.abs(drive.v*3.6|0)+' km/h, Tank '+(drive.fuel|0)+'%':weapon)+(job?' · Pizza: '+Math.ceil(job.t)+' s':'')+' · Aua: '+aua;
+if((hudT-=dt)<0){hudT=.1;$('info').textContent='★'.repeat(stars)+'☆'.repeat(6-stars)+' · '+money+' € · Leben '+Math.max(0,hp|0)+' · '+(drive?drive.t.n+' '+Math.abs(drive.v*3.6|0)+' km/h, Tank '+(drive.fuel|0)+'%':weapon)+(job?' · Pizza: '+Math.ceil(job.t)+' s':'')+' · Aua: '+aua+' · '+uhrzeit()+' Uhr';
  const ah=$('ammoHud');ah.style.display=weapon=='Faust'?'none':'block';ah.classList.toggle('empty',weapon!='Faust'&&!inMag[weapon]&&!reloadWeapon);
  ah.textContent=weapon=='Faust'?'':weapon+' · '+(reloadWeapon?'lädt …':inMag[weapon]+' / '+ammo[weapon]);
  const st='★'.repeat(stars)+(stars<6?'<i>'+'☆'.repeat(6-stars)+'</i>':'');
@@ -778,7 +883,7 @@ function protokoll(){const lage=['keine Fahndung','Straftat gemeldet','Verfolgun
 menu('Einsatzprotokoll · '+stars+'/6 Sterne',[['Lage: '+lage+(phase!=2&&stars?' · noch '+Math.max(0,fahndT|0)+' s':''),protokoll],
  ['Einsatzkräfte: '+(cops.filter(c=>!c.heim).length+officers.length+hunde.length)+' · '+STUFE[stars].n,protokoll],
  ...(PROT.length?PROT.map(t=>[t,protokoll]):[['Noch keine Funksprüche',protokoll]]),['Zurück',inventory]])}
-function polSicht(q,p,basis){const f=W.sicht*(on.night?.62:1)*(drive&&drive==fahndAuto?1.3:1)*(!drive&&phase==3?.72:1);
+function polSicht(q,p,basis){const f=W.sicht*(1-.38*nachtF)*(drive&&drive==fahndAuto?1.3:1)*(!drive&&phase==3?.72:1);
 return Math.hypot(p.x-q.x,p.z-q.z)<basis*f&&sees(q,p)}
 function weg(c){if(c.kegel)scene.remove(c.kegel);scene.remove(c.g);cars.splice(cars.indexOf(c),1);cops.splice(cops.indexOf(c),1)}
 function spawnPol(art,p){const t=UNIT[art]();
@@ -835,7 +940,7 @@ c.g.rotation.y+=dr*Math.min(1,dt*2.2);c.g.rotation.z=-Math.max(-.35,Math.min(.35
 if(c.rotor)c.rotor.rotation.y+=dt*38;
 const dH=Math.hypot(p.x-q.x,p.z-q.z),dach=solidHit(p.x,p.z,0,p.y+9);
 c.spot=!c.heim&&dH<48&&!dach&&!arrest;
-if(c.kegel){const k=c.kegel,an=!c.heim&&q.y>8&&(on.night||phase==3||W.sonne<.5),rr=q.y*.33;
+if(c.kegel){const k=c.kegel,an=!c.heim&&q.y>8&&(nachtF>.25||phase==3||W.sonne<.5),rr=q.y*.33;
  k.visible=an;if(an){k.position.set(q.x,q.y/2,q.z);k.scale.set(rr,q.y,rr)}}
 if(c.spot&&stars>=5&&!dead){c.cd=(c.cd??2.5)-dt;if(c.cd<0){c.cd=1.6+R()*1.2;tracer(q,p);if(R()<.33)hp-=5}}}
 function feierabend(){phase=0;suchR=0;sichtT=9;fahndAuto=null;mixI=0;zeugen.length=0;
@@ -929,7 +1034,7 @@ cheats.GELD=['1000 € extra',()=>money+=1000];cheats.STERNE=['Fahndung löschen
 cheats.PANZER=['Panzer liefern',()=>{army_car(TANK,0,0,0).g.position.copy(spawnAt())}];cheats.JET=['Jet liefern',()=>{army_car(JET,0,0,0).g.position.copy(spawnAt())}];function spawnAt(){const p=here();return new T.Vector3(p.x+Math.sin(yaw)*10,0,p.z+Math.cos(yaw)*10)}
 for(const k of['GELD','STERNE','FAHNDUNG','PANZER','JET']){const b=document.createElement('button');b.textContent=k+': '+cheats[k][0];b.onclick=()=>{cheat(k);b.blur()};$('list').append(b)}
 // --- statische Welt zu wenigen Meshes verschmelzen (Draw-Calls) --------------
-function mergeStatic(){const skip=new Set([sea,beam,SPUR,KOPF,...pretzels]),CELL=520,
+function mergeStatic(){const skip=new Set([sea,beam,SPUR,KOPF,HIMMEL,STERNE,...pretzels]),CELL=520,
  buckets=new Map(),v=new T.Vector3(),nm=new T.Matrix3();
 for(const o of scene.children.slice()){
  if(!o.isMesh||o.isInstancedMesh||skip.has(o))continue;

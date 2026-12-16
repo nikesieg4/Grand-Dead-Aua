@@ -147,6 +147,34 @@ der Blick nur noch 62 % so weit, zu Fuß im Suchraster wird man schlechter
 gesehen als im gesuchten Auto, und jede Einheit hat eigene Reaktionszeit und
 Schussfrequenz.
 
+## Himmel, Wasser und Tageszeit
+
+Der Himmel ist kein Volltonhintergrund mehr, sondern ein **Gradient-Shader** auf
+einer umgedrehten Kugel: Horizont, Mittelband und Zenit werden aus drei Paletten
+(Tag, Dämmerung, Nacht) gemischt, dazu Sonnenschein um die Sonne, eine
+Sonnenscheibe, nachts Mond und rund 560 Sterne. Das Wetter färbt alles mit ein:
+je mehr Wolken, desto grauer; ein Blitz hellt den ganzen Himmel auf.
+
+Ein **Tag-Nacht-Zyklus** über 20 Minuten bewegt Sonnenstand, Lichtfarbe,
+Helligkeit, Himmel und Nebelfarbe. Die Uhrzeit steht in der HUD-Zeile. Der Code
+`NACHT` schaltet weiterhin hart um — er stellt die Uhr auf 20:39 oder 7:56.
+
+- **Wasser mit eigenem Shader**: zwei Wellen verschieben die Fläche, vier
+  Wellen formen im Fragment-Shader die Normalen, dazu Fresnel-Spiegelung der
+  aktuellen Himmelsfarbe, Glitzerpfad der Sonne und eine Schaumkante am Strand,
+  die mit dem Tageslicht dunkler wird. Nebel rechnet der Shader selbst.
+- **Straßenlaternen bei Nacht**: zwei (Handy) bis sechs `PointLight`, die den
+  nächsten Masten im 60-Meter-Raster folgen — nie alle 81.
+- **Scheinwerfer** als Lichtkegel für das eigene Fahrzeug und den nächsten
+  Verfolger, ein (Handy) bis zwei `SpotLight`.
+- Tagsüber nimmt die Nachtbeleuchtung **nichts** weg: Laternen und Scheinwerfer
+  verlassen bei Sonnenaufgang die Szene und kommen zur Dämmerung zurück.
+- Die Minikarte dunkelt nachts ab, die Polizei sieht nachts 38 % kürzer.
+
+Gemessen im Software-Renderer: 16,4 fps vorher, 14,9 fps tagsüber (−9 %) und
+13,4 fps nachts mit allen Lichtern (−18 %). Auf schwachen Geräten (`LOW`) sind
+Wasserraster, Sternzahl und Lichterzahl kleiner.
+
 ## Ausbauplan
 
 [PROMPT.md](PROMPT.md) ist ein ausführlicher Arbeitsauftrag für ein weiteres

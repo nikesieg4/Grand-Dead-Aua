@@ -462,7 +462,7 @@ Regen kostet nicht mehr als 15 % Framerate.
 
 ---
 
-## 11. Feature H — Shader und Optik
+## 11. Feature H — Shader und Optik · ERLEDIGT
 
 **Soll:** Das Spiel soll deutlich besser aussehen, ohne das Budget zu sprengen und
 ohne den kantigen Stil aufzugeben.
@@ -625,4 +625,18 @@ Umgesetzt am 15.12.2026 nach dem Game-Design-Dokument des Nutzers:
 
 Offen bleiben aus dem Dokument: Funk mit echten Stimmen (kein Ton im Spiel) und
 Kennzeichen als sichtbares Modell.
+
+---
+
+## 14. Shader, Himmel und Tag-Nacht · ERLEDIGT
+
+Umgesetzt am 16.12.2026: Gradient-Himmel als `ShaderMaterial` mit Sonne, Mond
+und Sternen, Wasser-Shader mit bewegten Normalen, Himmelsspiegelung und
+Schaumkante, Tag-Nacht-Zyklus über 20 Minuten (`NACHT` schaltet weiter hart um),
+Straßenlaternen als wenige `PointLight` am nächsten Mast und Scheinwerfer als
+`SpotLight` für eigenes Fahrzeug und nächsten Verfolger. Die Nachtlichter
+verlassen tagsüber die Szene, damit sie nichts kosten.
+
+Nicht gebaut (im Prompt als optional markiert): `EffectComposer`/Bloom,
+Vignette und Blob-Schatten.
 
