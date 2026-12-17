@@ -25,6 +25,7 @@ Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
 | I | Inventar |
 | 1–6 | Waffe wählen |
 | T | Handy mit den Cheatcodes |
+| **M** | Ton an / aus (auch über das Lautsprechersymbol) |
 
 Auf Mobilgeräten erscheint unten links ein Tastenfeld mit Drehtasten (↺ ↻),
 Renntaste (⇧) und in der untersten Reihe ◎ (zielen), H (nachladen) und ☰
@@ -204,10 +205,75 @@ Theke.
 - **Minikarte** zeigt drinnen einen Grundriss mit Tür, Theke und Spielerpunkt.
 - Stirbt man drinnen, spawnt man wie gewohnt draußen.
 
+## Realismus-Pass
+
+Alle Zahlen des Realismus-Passes stehen in **einem** Objekt `CFG` am Anfang der
+Datei und lassen sich dort an einer Stelle nachjustieren.
+
+### Fahrzeuge
+
+- **Räder drehen sich und lenken ein.** Sie sind aus der gebackenen Karosserie
+  herausgelöst und werden als **eine einzige `InstancedMesh`** für alle Fahrzeuge
+  gezeichnet — ein Draw-Call statt vier pro Auto. Die Raddrehung folgt der
+  Geschwindigkeit, die Vorderräder dem Lenkwinkel. Mit 46 Autos im Bild kostet
+  das **379 statt 467 Draw-Calls**, also weniger als vorher.
+- **Federung**: die Karosserie sitzt in einer eigenen Gruppe und nickt beim
+  Beschleunigen nach hinten, taucht beim Bremsen vorne ein und rollt in Kurven
+  nach außen — gemessen bis 0,09 rad Nicken bei Vollgas und 0,14 rad Rollen in
+  einer schnellen Kurve.
+- **Schadensmodell**: jedes Fahrzeug hat `hp`. Aufprall macht Schaden nach der
+  Differenzgeschwindigkeit. Unter 50 % raucht es, unter 20 % brennt es, bei 0
+  explodiert das Auto mit Flächenschaden. Der Lack dunkelt mit jedem Treffer ab,
+  die Scheinwerfer gehen aus. Auch Rammen durch die Polizei geht auf die Karosserie.
+- **Masse und Impulserhaltung**: die Masse folgt aus dem Hüllvolumen (Sportwagen
+  1711 kg, Bus 7965 kg, Krad 342 kg, Panzer 55 t). Ein leichtes Auto, das ein
+  schweres mit 20 m/s rammt, prallt zurück (−0,8 m/s) und nimmt 37 Schaden,
+  während das schwere mit 5,2 m/s wegrollt und nur 9 Schaden bekommt —
+  umgekehrt ist es genau andersherum.
+- **Tank in Litern**: 55 l, Verbrauch nach einer Formel aus Leerlauf, Last und
+  Luftwiderstand (8,2 l/100 km Grundwert, bei 138 km/h rund 21 l/100 km). Damit
+  die 1,5-km-Stadt trotzdem einen spürbaren Tank hat, rechnet `kmFaktor` jeden
+  gefahrenen Meter als 15. Ergebnis: rund 17 km Vollgas oder gut eine halbe
+  Stunde Stadtverkehr statt der früheren 2 km.
+- **Sechs Gänge und Motorbremse**: Drehzahl aus Raddrehzahl, Achse und
+  Übersetzung, Hochschalten bei 6250/min mit kurzer Zugkraftunterbrechung,
+  Runterschalten bei 2250/min. Schaltpunkte bei 29, 47, 69, 94 und 120 km/h; der
+  Gang steht in der HUD-Zeile und bestimmt die Tonhöhe des Motors. Ohne Gas
+  bremst der Motor, im kleinen Gang deutlich stärker.
+
+### Figuren und Welt
+
+- **Schwerkraft 9,81 m/s²** statt 28. Damit es sich nicht schlechter anfühlt,
+  zieht `fallFaktor` beim Fallen 1,9-fach an. Gemessene Sprunghöhe:
+  **2,11 m vorher, 2,06 m nachher**; die Hangzeit steigt von 0,79 s auf 1,20 s.
+- **Fallschaden** ab 4 m, quadratisch mit der Aufprallgeschwindigkeit, ab 15 m
+  tödlich. Gemessen: 3 m = 0 Schaden, 5 m = 9, 12 m = 69, 16 m = tödlich.
+  Fahrzeuge nehmen bei harter Landung ebenfalls Schaden.
+- **Passanten** laufen nicht mehr im Kreis: jeder hat ein eigenes Ziel auf dem
+  Gehweg, weicht herannahenden Fahrzeugen zur Seite aus, rennt bei Schüssen und
+  Explosionen schreiend weg und wartet an roten Ampeln auf dem Bordstein.
+- **Ampeln** an 25 Kreuzungen, je vier Masten. Die Lampen hängen in einer
+  `InstancedMesh` mit Farbe je Instanz, die Masten sind statisch verschmolzen.
+  Die Verkehrs-KI hält davor: gemessen bremst ein Wagen von 11 m/s ab und steht
+  9,1 m vor der Kreuzung, bis es grün wird.
+- **Ton** — alles aus WebAudio-Oszillatoren im Code, keine Audiodatei: Motor
+  (Tonhöhe an der Drehzahl), Bremsen, Aufprall, Schüsse je Waffe, Nachladen,
+  Schaltvorgang, Explosion, Regen, Donner, Sirene und Schreie. Startet erst nach
+  der ersten Eingabe (Browser-Regel) und lässt sich mit **M** oder dem
+  Lautsprechersymbol stummschalten.
+- **Geschosse mit Flugzeit und Fallkurve** für Bazooka (85 m/s) und
+  Scharfschützengewehr (320 m/s). Alles andere bleibt Hitscan. Gemessen: die
+  Bazooka fällt auf 25 m rund 0,7 m, das Gewehr auf 545 m rund 0,35 m.
+- **Polizeitaktik**: Straßensperren ab Stufe 3 und Hubschrauber ab Stufe 4 waren
+  schon mit dem Polizeisystem da — der Prompt wollte sie erst ab 4 bzw. 5.
+
+Panzer, Düsenjet, Monstertruck, Goldbrezeln und die Cheatcodes bleiben
+unrealistisch — das ist Absicht. Gemessen über je drei Läufe à 10 s kostet der
+ganze Durchgang **1,9 % Bildrate** (19,2 → 18,8 fps im Software-Renderer).
+
 ## Ausbauplan
 
 [PROMPT.md](PROMPT.md) ist ein ausführlicher Arbeitsauftrag für ein weiteres
 Coding-Modell: riesige Karte, Waffenmodelle mit Zielen und Munitionszähler,
 Waffenrad, begehbare Läden, Wetter mit rutschigen Straßen, Shader und ein
-Realismus-Durchgang. Offen sind davon noch die riesige Karte „Riesieg" und der
-Realismus-Durchgang.
+Realismus-Durchgang. Offen ist davon noch die riesige Karte „Riesieg".

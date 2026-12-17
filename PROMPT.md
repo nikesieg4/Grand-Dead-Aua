@@ -490,7 +490,7 @@ teuer ist, schalte ihn über die vorhandene `LOW`-Konstante ab.
 
 ---
 
-## 12. Feature I — Realismus-Pass
+## 12. Feature I — Realismus-Pass  ·  ERLEDIGT
 
 Der Auftrag lautet: **alles, was unrealistisch ist, realistisch machen.** Das ist die
 Liste der konkreten Punkte. Arbeite sie ab und hake sie ab.
@@ -656,3 +656,41 @@ neben der Welt — die Kollisionsabfrage ist zweidimensional, Höhe trennt also
 nichts. Die Außenwelt wird nicht auf `visible = false` gesetzt, sondern durch
 `cam.far = 70` aus dem Frustum geworfen; das ist billiger und ergibt dasselbe
 Bild.
+
+---
+
+## 16. Realismus-Pass · ERLEDIGT
+
+Umgesetzt am 17.12.2026, alle dreizehn Punkte aus Abschnitt 12:
+
+1. Räder als eigene `InstancedMesh`, drehen mit der Geschwindigkeit, Vorderräder
+   lenken ein — ein Draw-Call für alle Fahrzeuge statt vier je Auto.
+2. Federung über eine eigene Karosseriegruppe: Nicken beim Beschleunigen und
+   Bremsen, Rollen in Kurven.
+3. `c.hp` je Fahrzeug, Schaden nach Differenzgeschwindigkeit, Rauch ab 50 %,
+   Feuer ab 20 %, Explosion mit Flächenschaden bei 0, Lack dunkelt ab,
+   Scheinwerfer gehen aus.
+4. Masse aus dem Hüllvolumen, Impulserhaltung mit Stoßziffer, Schaden nach
+   Massenverhältnis.
+5. Tank in Litern mit Verbrauchsformel; `kmFaktor` skaliert die Reichweite auf
+   die Stadtgröße (rund 17 km Vollgas statt 2 km).
+6. Sechs Gänge mit Drehzahl, Schaltpunkten, Zugkraftunterbrechung und
+   Motorbremse; Gang in der HUD, Drehzahl im Motorklang.
+7. Schwerkraft 9,81 m/s² mit stärkerem Fallen; Sprunghöhe 2,11 m vorher,
+   2,06 m nachher.
+8. Fallschaden ab 4 m, tödlich ab 15 m, auch für Fahrzeuge.
+9. Passanten mit eigenen Zielen, Ausweichen vor Fahrzeugen, Panik mit Schreien,
+   Warten an roten Ampeln.
+10. Ampeln an 25 Kreuzungen, Lampen als `InstancedMesh`; die Verkehrs-KI hält.
+11. Ton komplett aus WebAudio-Oszillatoren, Master-Regler auf `M`, Start erst
+    nach der ersten Eingabe.
+12. Geschosse mit Flugzeit und Fallkurve für Bazooka und Scharfschützengewehr.
+13. Straßensperren und Hubschrauber kamen schon mit dem Polizeisystem (Stufe 3
+    bzw. 4, der Prompt verlangte 4 bzw. 5).
+
+Alle Zahlen stehen im Objekt `CFG` am Dateianfang. Kosten im Software-Renderer:
+1,9 % Bildrate (19,2 → 18,8 fps), mit 46 Autos im Bild sogar weniger Draw-Calls
+als vorher (379 statt 467).
+
+Bewusst unrealistisch geblieben: Panzer, Düsenjet, Monstertruck, Goldbrezeln und
+die Cheatcodes.
