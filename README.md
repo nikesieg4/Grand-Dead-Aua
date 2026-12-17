@@ -21,7 +21,7 @@ Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
 | **rechte Maustaste** halten oder **V** | zielen |
 | **Tab** halten | Waffenrad (Zeitlupe) |
 | **H** | nachladen |
-| **G** | Laden betreten (in den farbigen Ringen) |
+| **G** | an der Ladentür hinein, drinnen an der Theke kaufen oder an der Tür hinaus (Tanke und Lackiererei im Ring) |
 | I | Inventar |
 | 1–6 | Waffe wählen |
 | T | Handy mit den Cheatcodes |
@@ -175,9 +175,39 @@ Gemessen im Software-Renderer: 16,4 fps vorher, 14,9 fps tagsüber (−9 %) und
 13,4 fps nachts mit allen Lichtern (−18 %). Auf schwachen Geräten (`LOW`) sind
 Wasserraster, Sternzahl und Lichterzahl kleiner.
 
+## Läden zum Betreten
+
+Zehn der zwölf Ladensorten haben jetzt einen **Innenraum**. An der Fassade steht
+eine leuchtende Tür statt des alten Rings; `G` davor blendet kurz schwarz und man
+steht drinnen. Drinnen öffnet `G` an der Theke das bekannte Kaufmenü, `G` an der
+Tür geht wieder hinaus. Tankstelle und Lackiererei bleiben Vorfahrt-Läden mit
+Ring — wer fährt, muss zum Betreten erst aussteigen.
+
+Jede Sorte hat ihre eigene Einrichtung: der Waffenladen eine Vitrine mit allen
+fünf Waffenmodellen und Zielscheiben, das Autohaus zwei Fahrzeuge auf Podesten,
+das Casino vier Automaten und einen Roulettetisch, die Muckibude Bank, Hantelbaum
+und Laufband, dazu Imbisstische mit Dönerspieß, Kleiderständer mit Spiegel,
+Supermarktregale, Krankenhausbetten, Polizeischreibtisch mit Zellengittern und
+Pizzakartons beim Jobladen. In jedem Raum steht eine Verkäuferfigur hinter der
+Theke.
+
+- **Instanzen statt Welt**: Die Räume werden beim Laden einmal gebaut und liegen
+  seitlich neben der Karte. Drinnen greift `cam.far = 70`, die Außenwelt fällt
+  aus dem Sichtkegel.
+- **Messung**: 35,1 fps und 52 Draw-Calls drinnen gegen 15,3 fps und 437
+  draußen — der Innenraum ist deutlich günstiger als die offene Stadt.
+- **Kollision**: Wände, Theke, Regale und Zellengitter blockieren; ein Weg von
+  der Tür zur Theke ist in allen zehn Räumen geprüft.
+- **Polizei wartet draußen**: Mit Sternen hineingehen hält die Fahndung an,
+  Streifen, Hunde und Hubschrauber bleiben an der Tür. Beim Verlassen geht es
+  weiter.
+- **Minikarte** zeigt drinnen einen Grundriss mit Tür, Theke und Spielerpunkt.
+- Stirbt man drinnen, spawnt man wie gewohnt draußen.
+
 ## Ausbauplan
 
 [PROMPT.md](PROMPT.md) ist ein ausführlicher Arbeitsauftrag für ein weiteres
 Coding-Modell: riesige Karte, Waffenmodelle mit Zielen und Munitionszähler,
 Waffenrad, begehbare Läden, Wetter mit rutschigen Straßen, Shader und ein
+Realismus-Durchgang. Offen sind davon noch die riesige Karte „Riesieg" und der
 Realismus-Durchgang.

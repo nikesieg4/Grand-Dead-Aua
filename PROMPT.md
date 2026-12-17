@@ -366,7 +366,7 @@ HUD-Zähler stimmt, Supermarkt-Munition landet bei der richtigen Waffe.
 
 ---
 
-## 9. Feature F — Läden zum Betreten (Instanzen)
+## 9. Feature F — Läden zum Betreten (Instanzen)  ·  ERLEDIGT
 
 **Heute:** Läden sind nur Fassaden mit einem farbigen Ring davor; `G` öffnet ein
 HTML-Menü. 36 Läden in 12 Sorten (`SHOPS[]` mit `{x, z, k, n, c}`, `k` ist die Sorte:
@@ -640,3 +640,19 @@ verlassen tagsüber die Szene, damit sie nichts kosten.
 Nicht gebaut (im Prompt als optional markiert): `EffectComposer`/Bloom,
 Vignette und Blob-Schatten.
 
+---
+
+## 15. Läden zum Betreten · ERLEDIGT
+
+Umgesetzt am 17.12.2026: zehn Innenräume (einer je Sorte, `gas` und `paint`
+bleiben laut Prompt Außenbereiche), gebaut beim Laden bei `x = 1300 + i*60`
+und über die `x > 900`-Abzweigung in `blocked`/`solidHit`/`groundAt` von der
+Welt getrennt. Türen statt Ringe an den Fassaden, Schwarzblende beim Wechsel,
+Theke mit Verkäuferfigur, Grundriss auf der Minikarte, Polizei wartet draußen.
+Gemessen: 35,1 fps und 52 Draw-Calls drinnen gegen 15,3 fps und 437 draußen.
+
+Abweichung vom Prompt: die Räume liegen nicht bei `y = 2000`, sondern seitlich
+neben der Welt — die Kollisionsabfrage ist zweidimensional, Höhe trennt also
+nichts. Die Außenwelt wird nicht auf `visible = false` gesetzt, sondern durch
+`cam.far = 70` aus dem Frustum geworfen; das ist billiger und ergibt dasselbe
+Bild.
