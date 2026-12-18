@@ -15,7 +15,7 @@ Läuft direkt im Browser, auch auf dem Handy. Keine Installation, kein Build.
 | Maus ziehen **oder Q / E** | umdrehen |
 | WASD / Pfeile | bewegen |
 | Shift | rennen (im Jet: sinken) |
-| Leertaste | springen · bremsen · driften · im Jet steigen |
+| Leertaste | springen · bremsen · driften · im Jet steigen · **bei der Festnahme viermal drücken und losreißen** |
 | **R** oder Enter | ein- / aussteigen |
 | F / Klick | angreifen, schießen |
 | **rechte Maustaste** halten oder **V** | zielen |
@@ -46,7 +46,8 @@ später in der Nähe des Todesorts neu — für 100 € Behandlungskosten.
 
 - **36 Läden** in 12 Sorten: Waffen, Tanke, Klamotten, Lackiererei, Casino,
   Muckibude, Krankenhaus, Autohaus, Supermarkt, Imbiss, Polizeiwache, Pizza-Jobs
-- **11 Fahrzeugtypen** plus Panzer, Düsenjet, Geländewagen und Armeelaster
+- **12 Fahrzeugtypen** plus Panzer, Düsenjet, Geländewagen und Armeelaster,
+  dazu der Supersportwagen **Cuneo V12** im Autohaus
 - **5 Fahndungsstufen**: Streife → Einsatz-SUV → Sheriff → SWAT-Trupp,
   mit PIT-Manövern, Sichtlinien und Verhaftung
 - **12 Goldbrezeln** als Sammelobjekte
@@ -59,7 +60,9 @@ Beim direkten Öffnen läuft einmal pro Tab das Maiskolbisoft-Intro
 bei „Bewegung reduzieren", wenn der Browser Autoplay blockiert oder wenn das
 Spiel auf der Maiskolbisoft-Seite eingebettet läuft.
 
-Eine Datei, ~52 KB, einzige Abhängigkeit ist three.js r128 vom CDN.
+Eine Datei, ~150 KB, einzige Abhängigkeit ist three.js r128 vom CDN.
+Dazu drei Polizeimodelle als glTF-Binärdateien in `modelle/` (zusammen 4,9 MB),
+die erst nach dem Start nachgeladen werden.
 Die gesamte Welt wird beim Start prozedural erzeugt: Gebäudefassaden sind
 Canvas-Texturen, Figuren laufen über inverse Kinematik.
 
@@ -120,7 +123,7 @@ letzten acht Meldungen. Der Code `FAHNDUNG` setzt die Fahndung sofort auf Stufe 
 
 | Einheit | Verhalten |
 | --- | --- |
-| Streife (DAPD, SUV, Geländewagen, Sheriff) | fährt heran, Besatzung steigt aus, PIT-Manöver |
+| Streife (DAPD, SUV, Geländewagen, Sheriff) | eigene 3D-Modelle, fährt heran, Besatzung steigt aus und der Wagen bleibt stehen, PIT-Manöver |
 | Krad | schnell und schmal, schießt aus der Fahrt |
 | Autobahnstreife | sehr schnell, setzt sich vor das Fluchtfahrzeug und bremst es aus |
 | Zivilfahnder | ziviler Wagen, hält 26 Meter Abstand und beschattet; gibt sich bei Stufe 5, bei 13 Metern oder im Suchraster zu erkennen |
@@ -270,6 +273,80 @@ Datei und lassen sich dort an einer Stelle nachjustieren.
 Panzer, Düsenjet, Monstertruck, Goldbrezeln und die Cheatcodes bleiben
 unrealistisch — das ist Absicht. Gemessen über je drei Läufe à 10 s kostet der
 ganze Durchgang **1,9 % Bildrate** (19,2 → 18,8 fps im Software-Renderer).
+
+## Cuneo V12
+
+Der Sportwagen im Autohaus (12 000 €) ist kein Kasten mit vier Rädern, sondern
+ein **gelofteter Körper**: dreizehn Querschnitte entlang der Längsachse (halbe
+Breite, Unterkante, Schulter, Scheitel) werden mit einer Catmull-Rom-Kurve
+verbunden, jeder Querschnitt ist eine Superellipse — unten bauchig (n = 4), oben
+flach (n = 2,6). Daraus entstehen Haube, Flanken, Radhäuser und das Heck in
+einem Zug.
+
+- **Zwei Materialzonen aus einem Netz**: dieselben Punkte, zwei Indexlisten.
+  Eine Fläche zählt nur als dunkel, wenn alle vier Ecken dunkel sind, sonst
+  bleibt sie lackiert — so fressen die Lufteinlässe nicht die halbe Flanke.
+- **Kabine**: Scheibe, Dach, A- und C-Säule sind eigene Lofts über einer
+  Dachlinie. Die gespiegelten Säulen werden nicht über eine negative Skalierung
+  erzeugt (das kehrt die Flächen um), sondern durch Spiegeln und Umkehren der
+  Ringfolge.
+- **Zierlinien** (Radhauskanten, Lufteinlass, Scheinwerfergrafik, LED-Bänder,
+  Rückleuchten) sind dünne Röhren an Pfaden auf der Karosserieoberfläche.
+- **Eigene Räder**: Breitreifen mit Alufelge, hinten 22 % breiter, in einer
+  eigenen `InstancedMesh`.
+- 4,8 m lang, 2,0 m breit, 1 620 kg, 82 m/s Spitze, rund 6 500 Dreiecke.
+
+## Polizeifahrzeuge als Modelle
+
+Streifenwagen, Polizei-SUV und Sheriff-SUV kommen als glTF-Binärdateien aus
+`modelle/`. Das Spiel liest sie mit **40 Zeilen eigenem GLB-Leser** — die
+Dateien enthalten nur Dreiecke, Normalen und Materialfarben, dafür braucht es
+keinen zweiten Loader und kein zweites CDN.
+
+- Geladen wird **erst 0,9 s nach dem Start**, nacheinander und im Hintergrund.
+  Bis dahin (und wenn eine Datei fehlt) fahren die alten Blechstreifenwagen —
+  das Spiel läuft also auch ohne die Modelle.
+- Die rund 190 Einzelnetze je Fahrzeug werden nach Materialart zu **sechs
+  Netzen** verschmolzen: Lack, Metall, Leuchten, Blaulicht rot, Blaulicht blau,
+  Glas. Blaulicht rot und blau sind getrennt, damit die vorhandene Blinkfolge
+  die **echte Lichtleiste** des Modells ansteuert statt zweier Kisten.
+- **Räder** werden herausgetrennt, einmal als Geometrie gebacken und über eine
+  eigene `InstancedMesh` an alle vier Ecken gesetzt — sie drehen sich und lenken
+  mit; die rechte Seite wird über eine negative Skalierung gespiegelt.
+- **Innenraum** (Armaturen, Lenkrad, Sitze, Laptop, Unterboden) wird gar nicht
+  erst eingelesen. Feine Zierteile (Fugen, Kennzeichenziffern, Dachnummer,
+  Kühlergitter) liegen in einem eigenen Netz, das nur innerhalb von 46 Metern
+  gezeichnet wird; auf Mobilgeräten entfällt es ganz.
+- Dreiecke je Wagen: **37 000 am Rechner, 25 000 mobil**. Fünf Streifenwagen
+  gleichzeitig im Bild kosten im Software-Renderer rund ein Viertel der
+  Bildrate; auf echter Grafikhardware fällt das kaum ins Gewicht. Ohne Polizei
+  im Bild ist die Bildrate unverändert (21,2 fps vorher wie nachher).
+
+## Festnahme mit Gegenwehr
+
+Zwei Ärgernisse sind weg:
+
+- **Wer zurückschießt, wird nicht festgenommen.** Solange der letzte eigene
+  Angriff weniger als 1,6 Sekunden her ist oder gerade eine Faust fliegt, zählt
+  der Festnahme-Zähler nicht hoch; die Beamten funken stattdessen
+  „10-32 · Verdächtiger ist bewaffnet und wehrt sich" und schießen.
+- **Die Festnahme ist kein Blackout mehr.** Nach „Hände hoch!" bleibt
+  2,8 Sekunden Zeit: **vier Mal Leertaste** (oder E/R, auf dem Handy der
+  Sprungknopf) reißt los. Es kostet einen Fahndungsstern mehr und meldet
+  „10-10 · Verdächtiger leistet Widerstand". Wer nicht drückt, wird wie gehabt
+  nach fünf Sekunden abgeführt.
+
+## Keine leeren Streifenwagen mehr
+
+- In jedem Streifenwagen sitzen **Fahrer und Beifahrer sichtbar hinter den
+  Scheiben**. Steigt die Besatzung aus, verschwinden sie.
+- Ein Wagen, dessen Besatzung ausgestiegen ist, **bleibt stehen**. Vorher fuhr
+  die leere Karosse weiter hinter dem Spieler her und nach Einsatzende sogar
+  fahrerlos nach Hause.
+- Die Wagen an Straßensperren gelten sofort als verlassen, ihre Beamten stehen
+  davor.
+- Die aufklappenden Türblätter sind entfallen — sie passten nicht zu den
+  Modellen.
 
 ## Ausbauplan
 

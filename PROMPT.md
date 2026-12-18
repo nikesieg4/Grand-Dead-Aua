@@ -8,7 +8,10 @@ Lies diesen Auftrag vollständig, bevor du die erste Zeile änderst.
 ## 0. Ausgangslage
 
 * **Repo:** `https://github.com/nikesieg4/Grand-Dead-Aua`, Branch `main`
-* **Die gesamte Anwendung ist eine einzige Datei: `index.html`** (~520 Zeilen, ~57 KB)
+* **Der Spielcode ist eine einzige Datei: `index.html`** (~1817 Zeilen, ~146 KB).
+  Dazu drei Polizeimodelle als glTF-Binärdateien in `modelle/` (zusammen 4,9 MB),
+  die zur Laufzeit nachgeladen werden; fehlen sie, fährt die Polizei die alten
+  gebauten Karosserien.
 * Einzige Abhängigkeit: `three.js r128` von
   `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`
 * Live unter `https://nikesieg4.github.io/Grand-Dead-Aua/` (GitHub Pages, Branch `main`, Wurzel)
@@ -694,3 +697,36 @@ als vorher (379 statt 467).
 
 Bewusst unrealistisch geblieben: Panzer, Düsenjet, Monstertruck, Goldbrezeln und
 die Cheatcodes.
+
+---
+
+## 13. Feature J — Modellautos, Sportwagen und Festnahme  ·  ERLEDIGT
+
+1. **Drei Polizeimodelle** (`modelle/streifenwagen.glb`, `polizei_suv.glb`,
+   `sheriff_suv.glb`) werden mit einem eigenen, rund 40 Zeilen langen GLB-Leser
+   (`glbLesen`, `glbAcc`, `glbBauen`, `glbTyp`) eingelesen — kein zweiter
+   Loader, kein zweites CDN. Start 0,9 s nach dem Laden, nacheinander, im
+   Hintergrund; schlägt es fehl, bleibt die gebaute Karosserie.
+2. Je Fahrzeug werden rund 190 Netze nach Materialart zu sechs Netzen
+   verschmolzen. Blaulicht rot und blau bleiben getrennt und hängen in `c.lb`,
+   damit die vorhandene Blinkfolge die echte Lichtleiste ansteuert.
+3. Räder werden an den Knotennamen (`Reifen`, `Felge`, `Radkappe`, `bremse`)
+   herausgetrennt und über einen eigenen Radsatz instanziert. `RADSETS` hält
+   beliebig viele Radsätze, ein Typ wählt seinen über `t._rs`, ein Radplan-Eintrag
+   kann über die Felder 5 und 6 Breite und Durchmesser skalieren.
+4. Innenraum wird nicht eingelesen, feine Zierteile liegen in einem eigenen Netz
+   und werden nur bis 46 m gezeichnet; auf Mobilgeräten (`LOW`) ganz weggelassen.
+   37 000 Dreiecke je Wagen am Rechner, 25 000 mobil.
+5. **Cuneo V12**: Sportwagen im Autohaus (12 000 €), Karosserie aus einem
+   gelofteten Längsprofil mit Superellipsen-Querschnitten, zwei Materialzonen aus
+   einem Netz, Kabine als eigene Lofts, Zierlinien als Röhren, eigene Breitreifen.
+   4,8 m lang, 1 620 kg, 82 m/s, rund 6 500 Dreiecke.
+6. **Festnahme**: Wer in den letzten 1,6 s angegriffen hat, wird nicht
+   festgenommen (`kampfT`). Nach „Hände hoch!" reißt viermal Leertaste los
+   (`wehren()`), das kostet einen Fahndungsstern mehr.
+7. **Keine leeren Streifenwagen**: sichtbare Besatzung hinter den Scheiben
+   (`sitzen`), nach dem Aussteigen bleibt der Wagen stehen (`ausgestiegen`,
+   `c.leer`) und fährt auch nach Einsatzende nicht mehr fahrerlos heim. Die
+   aufklappenden Türblätter sind entfallen.
+
+Offen bleibt damit nur noch Abschnitt 4, die riesige Karte „Riesieg".
