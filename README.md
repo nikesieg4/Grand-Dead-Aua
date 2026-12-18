@@ -52,6 +52,13 @@ später in der Nähe des Todesorts neu — für 100 € Behandlungskosten.
 - **12 Goldbrezeln** als Sammelobjekte
 - **13 Cheatcodes** — im Handy (T) eintippen oder antippen
 
+## 3D-Assets
+
+Im Ordner [`assets/`](assets/README.md) liegen eigenständige, detailreiche Modelle mit
+selbst erzeugten Texturen: ein Einfamilienhaus in Los Angeles und die erhöhte Wohnanlage
+**Aua Heights** mit sechs Villen. Ansehen im
+[Asset-Viewer](https://nikesieg4.github.io/Grand-Dead-Aua/assets/viewer.html?src=models/gated_community.glb).
+
 ## Technik
 
 Beim direkten Öffnen läuft einmal pro Tab das Maiskolbisoft-Intro

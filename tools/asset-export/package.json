@@ -1,0 +1,15 @@
+{
+  "name": "gda-asset-export",
+  "private": true,
+  "type": "module",
+  "description": "Erzeugt die GLB-Assets und Vorschaubilder aus assets/generators (Playwright + three.js)",
+  "scripts": {
+    "export": "node export.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1"
+  }
+}
